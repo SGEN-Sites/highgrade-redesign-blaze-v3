@@ -1,0 +1,54 @@
+/* store.css - the store's facts as page parts: status, facts, steps, photo, card, panel. Tokens only. */
+.store-status { display: inline-flex; align-items: center; gap: 10px; margin: 0; font-family: var(--font-ui); font-size: var(--fs-small); font-weight: 600; color: var(--bone-2); }
+.store-status__dot { flex: none; width: 10px; height: 10px; border-radius: var(--r-pill); background-color: var(--bone-3); }
+.store-status.is-open { color: var(--bone); }
+.store-status.is-open .store-status__dot { background-color: var(--sun); box-shadow: 0 0 0 4px rgba(211, 214, 219, 0.18); }
+.store-status.is-closed .store-status__dot { background-color: var(--bone-3); }
+
+.store-facts { display: grid; gap: 0; margin: 0; padding: 0; }
+.store-facts__row { display: grid; grid-template-columns: minmax(7.5rem, 9rem) 1fr; gap: 4px 16px; padding: 12px 0; border-bottom: 1px solid var(--glass-border); }
+.store-facts__row:first-child { border-top: 1px solid var(--glass-border); }
+.store-facts dt { margin: 0; font-family: var(--font-ui); font-size: var(--fs-kicker); font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--bone-3); }
+.store-facts dd { margin: 0; font-family: var(--font-body); font-size: var(--fs-body); color: var(--bone); }
+
+.store-steps { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; counter-reset: step; }
+.store-steps__item { display: grid; grid-template-columns: 36px 1fr; column-gap: 14px; row-gap: 2px; align-items: start; counter-increment: step; }
+.store-steps__item::before { content: counter(step); grid-row: 1 / span 2; display: grid; place-items: center; width: 36px; height: 36px; border-radius: var(--r-pill); border: 1px solid var(--sun-deep); font-family: var(--font-ui); font-size: var(--fs-small); font-weight: 600; color: var(--sun); }
+.store-steps__t { font-family: var(--font-ui); font-size: var(--fs-body); font-weight: 600; color: var(--bone); }
+.store-steps__d { font-family: var(--font-body); font-size: var(--fs-small); line-height: var(--lh-tight); color: var(--bone-2); }
+
+.store-photo { margin: 0; }
+.store-photo img { display: block; width: 100%; height: 100%; object-fit: cover; aspect-ratio: 16 / 10; }
+.store-photo__note { padding: 10px 14px; background-color: var(--ink-2); font-family: var(--font-ui); font-size: var(--fs-kicker); line-height: var(--lh-tight); color: var(--bone-3); }
+
+.store-card { display: grid; grid-template-columns: 1fr; overflow: hidden; border: 1px solid var(--glass-border); border-radius: var(--r-lg); background-color: var(--ink-2); box-shadow: var(--glass-hi), var(--shadow-2); }
+.store-card .store-photo { display: flex; flex-direction: column; min-width: 0; }
+.store-card .store-photo img { flex: 1 1 auto; min-height: 0; }
+.store-card__body { display: grid; align-content: start; gap: 18px; min-width: 0; padding: clamp(20px, 3vw, 36px); }
+.store-card__body > * { margin: 0; }
+.store-card__h { font-size: var(--fs-2); }
+.store-card .btn-row { gap: 12px; }
+.store-card .btn-row .btn { flex: 1 1 0; justify-content: center; text-align: center; }
+@media (min-width: 900px) {
+  .store-card { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .store-card .store-photo img { aspect-ratio: auto; }
+}
+@media (max-width: 759px) {
+  .store-card .btn-row { flex-direction: column; align-items: stretch; }
+  .store-card .btn-row .btn { flex: 0 0 auto; width: 100%; }
+}
+
+.store-panel .m-panel__body { display: grid; align-content: start; gap: 16px; }
+.store-panel .m-panel__body > * { margin: 0; }
+.store-panel .store-photo { overflow: hidden; border-radius: var(--r-md); border: 1px solid var(--glass-border); }
+/* the picture keeps its own 16:10 height here: as a stretched grid item the figure gave height:100% a definite size, the
+   picture filled the figure and overflow:hidden cut off the placeholder note under it */
+.store-panel .store-photo img { height: auto; }
+.store-panel__foot { display: flex; gap: 12px; }
+.store-panel__foot .btn { flex: 1 1 0; justify-content: center; }
+@media (max-width: 759px) { .store-panel__foot { flex-direction: column; } .store-panel__foot .btn { flex: 0 0 auto; width: 100%; } }
+
+@media (prefers-reduced-motion: no-preference) {
+  .store-status__dot { transition: background-color var(--t-med) var(--ease-out), box-shadow var(--t-med) var(--ease-out); }
+}
+.store-card a:focus-visible, .store-panel a:focus-visible { outline: 2px solid var(--sun); outline-offset: 3px; }

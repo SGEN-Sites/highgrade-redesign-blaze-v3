@@ -1,0 +1,56 @@
+{
+  "_note": "The adopted architecture (a large multi-state dispensary operator's site, captured 2026-10-23/27) mapped onto High Grade: utility bar, nav order, the mega menus, footer columns, page types and URL patterns. Labels are the brand's own words where the Figma file has them. Never name the adopted site anywhere public. OWNER, 2026-12-07: High Grade is a storefront and does not deliver, so the area pages, their mega menu, the area guide and the delivery blog category were taken out; 'Contact us' (a Figma nav label) took the freed nav slot. V3 (2026-12-08): a shop-first nav (Shop, Deals, Rewards, Events, Learn, Visit us; a mega item with 'section' is the current item on every page under that path) and the footer columns Shop / About / Help / Store; 'Visit us' names the same /contact/ page.",
+  "promo": { "text": "Get 25% off as a first customer", "cta": "Shop latest deals", "href": "/deals/" },
+  "utility": {
+    "pickup": { "label": "Pick up at", "value": "High Grade", "href": "/contact/", "note": "Pick-up 8 AM - 10 PM" },
+    "account": { "label": "My account", "href": "/rewards/#join" }
+  },
+  "cta": { "label": "Order now", "href": "/shop/" },
+  "nav": [
+    {
+      "label": "Shop",
+      "section": "/shop/",
+      "feature": { "image": "g-jars", "title": "Deals", "href": "/deals/", "line": "25% off flowers" },
+      "mega": [
+        { "group": "Categories", "links": [["/shop/flower/", "Flower"], ["/shop/pre-rolls/", "Pre-rolls"], ["/shop/vapes/", "Vapes"], ["/shop/concentrates/", "Concentrates"], ["/shop/medical/", "Medical"]] },
+        { "group": "Shop", "links": [["/shop/", "All products"], ["/deals/", "Deals"]] },
+        { "group": "Brands", "links": [["/shop/#brand-high-90s", "High 90's"], ["/shop/#brand-thc-design", "THC Design"]] }
+      ]
+    },
+    { "label": "Deals", "href": "/deals/" },
+    { "label": "Rewards", "href": "/rewards/" },
+    { "label": "Events", "href": "/events/" },
+    {
+      "label": "Learn",
+      "feature": { "image": "g-smoke-beam", "title": "Blog", "href": "/blog/", "line": "Guides to every category" },
+      "mega": [
+        { "group": "Guides", "links": [["/blog/", "Blog"], ["/getting-a-medical-card/", "Getting a Medical Card"], ["/cannabis-laws-by-state/", "State Laws"]] },
+        { "group": "Help", "links": [["/faq/", "FAQ"], ["/contact/", "Visit us"]] },
+        { "group": "Company", "links": [["/about-us/", "About"], ["/careers/", "Careers"], ["/careers/#application", "Application"]] }
+      ]
+    },
+    { "label": "Visit us", "href": "/contact/" }
+  ],
+  "footer": {
+    "columns": [
+      { "title": "Shop", "links": [["/shop/flower/", "Flower"], ["/shop/pre-rolls/", "Pre-rolls"], ["/shop/vapes/", "Vapes"], ["/shop/concentrates/", "Concentrates"], ["/shop/medical/", "Medical"], ["/deals/", "Deals"], ["/shop/", "All products"]] },
+      { "title": "About", "links": [["/about-us/", "About"], ["/events/", "Events"], ["/careers/", "Careers"], ["/careers/#application", "Application"], ["/rewards/", "Refer a friend (get $20)"]] },
+      { "title": "Help", "links": [["/faq/", "FAQ"], ["/contact/", "Visit us"], ["/blog/", "Blog"], ["/getting-a-medical-card/", "Getting a Medical Card"], ["/cannabis-laws-by-state/", "State Laws"], ["/rewards/#join", "My account"], ["/site-map/", "Site map"], ["/disclaimer/", "Disclaimer"]] },
+      { "title": "Store", "contact": true }
+    ],
+    "legal": [["/terms-and-conditions/", "Terms & Conditions"], ["/privacy-policy/", "Privacy Policy"]]
+  },
+  "blogCategories": [
+    { "slug": "product-guides", "label": "Product guides" },
+    { "slug": "laws-and-medical", "label": "Laws & medical" }
+  ],
+  "blogPosts": [
+    { "href": "/shop/flower/", "cat": "product-guides", "image": "g-bud-key" },
+    { "href": "/shop/pre-rolls/", "cat": "product-guides", "image": "g-prerolls" },
+    { "href": "/shop/vapes/", "cat": "product-guides", "image": "g-vape" },
+    { "href": "/shop/concentrates/", "cat": "product-guides", "image": "g-concentrate" },
+    { "href": "/shop/medical/", "cat": "laws-and-medical", "image": "g-apothecary" },
+    { "href": "/getting-a-medical-card/", "cat": "laws-and-medical", "image": "g-apothecary" },
+    { "href": "/cannabis-laws-by-state/california/", "cat": "laws-and-medical", "image": "g-smoke-beam" }
+  ]
+}
