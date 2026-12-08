@@ -147,6 +147,14 @@ await group('unit', async () => {
     reordered: textOf(S.stepsHtml(withSite({ caLaw: { ...ctx.site.caLaw, facts: [...ctx.site.caLaw.facts].reverse() } }))).includes(photoId.text),
     gone: throws(() => S.stepsHtml(withSite({ caLaw: { ...ctx.site.caLaw, facts: ctx.site.caLaw.facts.filter((x) => x.text !== photoId.text), mmic: ctx.site.caLaw.mmic.filter((x) => x.text !== photoId.text) } }))),
   }, { pending: true, note: true, alt: true, reordered: true, gone: true });
+  // the home hero's backdrop is the storefront placeholder graded to night: without that picture or the note it carries,
+  // there is no home page (the build stops)
+  const H = await mod('src/theme/home.mjs');
+  const rejects = async (f) => { try { await f(); return false; } catch { return true; } };
+  check('hero-backdrop-required: no night picture or no note, no home page', {
+    night: await rejects(() => H.render(withSite({ storefront: { ...ctx.site.storefront, night: undefined } }))),
+    note: await rejects(() => H.render(withSite({ storefront: { ...ctx.site.storefront, note: ' ' } }))),
+  }, { night: true, note: true });
 
   const ph = S.photoHtml(ctx, { sizes: '(min-width: 900px) 40vw, 100vw' });
   const im = tagsOf(ph).find((t) => t.name === 'img');
@@ -187,6 +195,10 @@ await group('setup', async () => {
     origin: site.origin, tz: site.hours.pickup.timeZone ?? null, pending: site.contact.pending ?? null, photo: !!sf.photo && fs.existsSync(path.join(ROOT, 'assets/photos', sf.photo)),
     status: sf.status ?? null, alt: /placeholder/i.test(sf.alt || ''), note: sf.note ?? null, source: !!sf.source,
   }, { origin: ORIGIN, tz: TZ, pending: TBC, photo: true, status: 'placeholder', alt: true, note: NOTE, source: true });
+  // the home hero's night version of it: on disk, with its source, and the script that grades it (no AI) kept with it
+  check('storefront-night', {
+    night: !!sf.night && fs.existsSync(path.join(ROOT, 'assets/photos', sf.night)), source: !!sf.nightSource, tool: fs.existsSync(path.join(ROOT, 'tools/night-storefront.py')),
+  }, { night: true, source: true, tool: true });
   const js = (f) => fs.readFileSync(path.join(DIR, 'assets/js', f), 'utf8');
   check('cart-key', [js('menu.js').includes("'highgrade-blaze-v3-cart'"), js('menu.js').includes("'highgrade-blaze-cart'")], [true, false]);
   const canon = PAGES.map((p) => { const h = fs.readFileSync(p.file, 'utf8'); const t = tagsOf(h).find((x) => x.name === 'link' && attrOf(x.tag, 'rel') === 'canonical'); return [p.url, t ? attrOf(t.tag, 'href') : null]; }).filter(([, c]) => c);
@@ -301,6 +313,14 @@ await group('home', async () => {
   const hero = sec('h-hero');
   // the two buttons' links and labels (ia.cta, ia.promo); their equal widths are the browser group's button-groups check
   check('home-hero: the two buttons link with their labels', [ia.cta.href, ia.promo.href].map((x) => links(hero).some(([hr, t]) => hr === x && t === (x === ia.cta.href ? ia.cta.label : ia.promo.cta))), [true, true]);
+  // the backdrop: the storefront placeholder graded to night (site.storefront.night), decorative, fetched first, no
+  // video; it is still the placeholder, so its note is in the hero, once
+  const him = tagsOf(hero).filter((t) => t.name === 'img' && classes(t).includes('h-hero__bg'));
+  check('home-hero-backdrop', {
+    img: him.length, night: him.every((t) => /\/assets\/img\/p-storefront-night-placeholder-\d+\.webp$/.test(attrOf(t.tag, 'src') || '')),
+    alt: him.map((t) => attrOf(t.tag, 'alt')), first: him.every((t) => attrOf(t.tag, 'fetchpriority') === 'high' && attrOf(t.tag, 'loading') === 'eager'),
+    video: tagsOf(hero).some((t) => t.name === 'video'), note: withClass(hero, 'h-hero__note').map((t) => textOf(outer(hero, t))),
+  }, { img: 1, night: true, alt: [''], first: true, video: false, note: [NOTE] });
   check('home-feature', withClass(h, 'h-feat__slide').map((t) => { const x = outer(h, t); const id = attrOf(t.tag, 'data-p'); return [id, withAttr(x, 'data-add', id).length === 1]; }),
     [['watermelon-sherbert', true], ['crescendo', true]]);
 
@@ -492,6 +512,19 @@ await group('browser', async () => {
       const visit = await pg.eval(seen);
       return [[home, visit], [[true, true], [true]]];
     });
+    // the home hero's backdrop: the night storefront drawn across the hero's top, no video; its note in view inside the hero
+    for (const [w, hgt, mobile] of [[1440, 900, false], [390, 844, true]]) {
+      await test(`hero-backdrop at ${w}: the night storefront is drawn and its note shows inside the hero`, async () => {
+        await pg.viewport(w, hgt, mobile);
+        await at('/');
+        await pg.eval("new Promise((r)=>{const i=document.querySelector('.h-hero__bg');if(!i||i.complete)return r();i.onload=i.onerror=()=>r();setTimeout(r,5000)})");
+        return [await pg.eval(`(()=>{const h=document.querySelector('.h-hero'),i=h&&h.querySelector('.h-hero__bg'),n=h&&h.querySelector('.h-hero__note');if(!i||!n)return 'missing';
+          const hr=h.getBoundingClientRect(),ir=i.getBoundingClientRect(),nr=n.getBoundingClientRect(),cs=getComputedStyle(n);
+          return {img:i.naturalWidth>0&&/storefront-night-placeholder-/.test(i.currentSrc)&&ir.width>=hr.width-1&&Math.abs(ir.top-hr.top)<=1,video:!!h.querySelector('video'),
+            note:cs.display!=='none'&&cs.visibility==='visible'&&+cs.opacity>0.9&&nr.height>8&&nr.top>=hr.top-1&&nr.bottom<=hr.bottom+1&&nr.left>=hr.left-1&&nr.right<=hr.right+1}})()`), { img: true, video: false, note: true }];
+      });
+    }
+    await pg.viewport(1440, 900, false);
     await test('store-panel: on the menu the chip keeps only the status', async () => {
       await at('/shop/');
       return [await pg.eval(`(()=>{const w=document.querySelector('.store-bar__where');return [!!w&&getComputedStyle(w).display, !!document.querySelector('[data-order]'), !!document.querySelector('.store-bar__chip [data-store-status]')]})()`), ['none', true, true]];

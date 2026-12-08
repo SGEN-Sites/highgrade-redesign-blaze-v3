@@ -87,6 +87,13 @@ page. The look above is unchanged.
 - **Home page order:** hero (two buttons and a featured-product card with a two-product pager), shop by category (six
   tiles), deals, on the menu (one tab per category, each a sideways row of the menu's own cards; without JavaScript
   every row shows with its heading), brands on the menu, rewards, the store card, guides.
+- **Home hero backdrop:** the storefront placeholder made to look like night (asked for 2026-12-08), a still image
+  (no video, so no pause button). `tools/night-storefront.py` grades the placeholder; it uses no AI and redraws
+  nothing. The lit sign and the shop's lights keep their brightness while everything else goes dark and cool.
+  Desktop: the picture stands on its foot under V2's scrim and key-light pool. On wide screens the top is cropped only
+  so far that the sign stays whole. Phones: the picture is a window at the top, the sign centred above the copy,
+  fading into the page behind the buttons. It is still the placeholder, so its note is in the hero (bottom left on
+  desktop, at the top on phones).
 - **Visit us (`/contact/`):** hero (Order now, Send a message), the store card (photo, status, facts, pick-up steps) and
   the message form, a demo that never sends.
 - **Rows:** the previous and next buttons sit in the row's heading, before "View all", from 1024 px, never over a card.

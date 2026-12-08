@@ -29,10 +29,8 @@
 @media (max-width: 720px) { .motion-toggle { top: 12px; width: 44px; height: 44px; min-height: 44px; padding: 0; justify-content: center; -webkit-backdrop-filter: none; backdrop-filter: none; background-color: rgba(10, 10, 10, 0.78); } .motion-toggle__label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; font-size: 0.8125rem; } }
 @media (prefers-reduced-motion: reduce) { .motion-toggle { display: none; } }
 
-/* 4. Home hero loop (operator's revision: the model in cyberpunk shades). Desktop: the 16:9 film keeps her face below
-   the header. Phones: the 720x1080 portrait crop, framed to keep the hand, the exhale and the face in view. */
-.h-hero__film > video, .h-hero__film > img { object-position: 50% 30%; }
-@media (max-width: 720px) { .h-hero__film > video { object-position: 35% 50%; } }
+/* (4, the framing of the home hero's video loop, went with the night storefront backdrop (home.css): no V3 page has a
+   video. Rule 3 stays for any decorative loop a later version brings back.) */
 
 /* 5. No dashes anywhere (operator, 2026-10-30): the decorative yellow ticks drawn before section kickers and the mega,
    drawer and footer headings read as em dashes, so they are gone; breadcrumb separators become a slash. */

@@ -210,7 +210,9 @@
     "alt": "High Grade storefront at dusk, a placeholder image",
     "note": "Placeholder image, to be replaced with the store's own photo",
     "status": "placeholder",
-    "source": "owner, 2026-12-08: \"you may use this as their Storefront image as a placeholder until they sent us their actual storefront image\". Never shown without its note"
+    "source": "owner, 2026-12-08: \"you may use this as their Storefront image as a placeholder until they sent us their actual storefront image\". Never shown without its note",
+    "night": "storefront-night-placeholder.webp",
+    "nightSource": "the home hero's backdrop (asked for 2026-12-08: this photo, made to look like night time): tools/night-storefront.py grades the placeholder above, no AI and nothing redrawn. Still a placeholder, so it carries the same note"
   },
   "footer": {
     "quickLinks": [

@@ -1,15 +1,12 @@
-// home.mjs - the home page "/" (V3, shop-first; NOIR PLATINUM). Sections, in order: h-hero (the tagline, two buttons and
-// a pager of featured products), h-cats, h-deals, h-menu (the menu's own product cards in tabs), h-brands, h-rewards,
-// h-visit (the store card) and h-guides. Every fact is read from ctx.site (site.json), ctx.menu (menu.json, through
+// home.mjs - the home page "/" (V3, shop-first; NOIR PLATINUM). Sections, in order: h-hero (the storefront at night
+// behind the tagline, two buttons and a pager of featured products), h-cats, h-deals, h-menu (the menu's own product
+// cards in tabs), h-brands, h-rewards, h-visit (the store card) and h-guides. Every fact is read from ctx.site (site.json), ctx.menu (menu.json, through
 // menuOf) or ctx.ia (ia.json), never retyped; new words are neutral glue only (section labels, button labels).
 // No inline JS: menu.js gives the pager its arrows and dots (its [data-banner] scroller) and the menu its tabs
 // ([data-tabs]); without scripts every product, price and link is still on the page. Nothing here moves by itself but
 // the section heads, which reveal as they scroll into view (never a link, a button or a card).
-import fs from 'node:fs';
-import path from 'node:path';
 import { page, icon, CAT_ART } from './shell.mjs';
 import { esc, escA, linkAttrs, gimg, photo, absUrl, hasGenerated, imgUrl } from './util.mjs';
-import { ROOT } from '../lib/paths.mjs';
 import { menuOf, row, pimg, priceHtml, dealHref, catPath, SHOP, DEALS, REWARDS, SAMPLE_NOTE } from './menu.mjs';
 import { cardHtml } from './store.mjs';
 
@@ -24,30 +21,6 @@ function iaLinkList(ia) {
     for (const g of n.mega || []) for (const l of g.links || []) out.push(l);
   }
   return out;
-}
-
-// the Higgsfield hero loop, only when it is registered in images.json AND its files are on disk (fail closed: else
-// the still). 'hero-model' (the operator's revision: a model in cyberpunk shades, slow-motion exhale) wins over the
-// first build's 'loop-smoke'.
-function heroLoop(ctx) {
-  const media = (ctx.images && ctx.images.media) || {};
-  const id = media['hero-model'] ? 'hero-model' : 'loop-smoke';
-  const m = media[id];
-  if (!m) return null;
-  const norm = (u) => (typeof u === 'string' && u ? (u.startsWith('/') ? u : '/' + u) : '');
-  const exists = (u) => !!u && u.startsWith('/assets/media/') && fs.existsSync(path.join(ROOT, u.slice(1).split(/[?#]/)[0]));
-  const pick = (...c) => c.map(norm).find(exists) || '';
-  const mp4 = pick(m.mp4, m.src, m.file, `assets/media/${id}.mp4`);
-  if (!mp4) return null;
-  return {
-    id,
-    mp4,
-    webm: pick(m.webm, `assets/media/${id}.webm`),
-    phone: pick(m.phone, m.mp4Phone, m.mp4Small, m.sm, m.small, `assets/media/${id}-sm.mp4`, `assets/media/${id}-phone.mp4`),
-    poster: pick(m.poster, `assets/media/${id}.jpg`, `assets/media/${id}-poster.webp`, `assets/media/${id}-poster.jpg`),
-    // phones: the first frame of the phone cut (720x1080), so the 1920px desktop poster never reaches a phone
-    posterPhone: pick(m.posterSmall, m.posterPhone, `assets/media/${id}-sm.jpg`),
-  };
 }
 
 // wrap the last word of a plain string in .accent (text unchanged)
@@ -93,16 +66,17 @@ export async function render(ctx) {
   const cta = must(ia.cta, 'ia.cta');
   const promo = must(ia.promo, 'ia.promo');
 
-  // ---------- 1. hero: V2's film, scrim and key-light pool; the tagline, two equal buttons, and the featured products
-  // as one whole flush card at a time (menu.js's [data-banner] scroller: arrows and dots, never moving by itself) ------
-  const loop = heroLoop(ctx);
-  // the poster <img> sits under the video and covers it until the first frame, so the video carries no poster
-  // attribute (that would fetch the 1920px still on phones too); phones get the phone frame through <picture>
-  const posterImg = loop && loop.poster ? `<img class="h-hero__poster" src="${escA(loop.poster)}" alt="" decoding="async" fetchpriority="high">` : '';
-  const poster = posterImg && loop.posterPhone ? `<picture><source media="(max-width: 720px)" srcset="${escA(loop.posterPhone)}">${posterImg}</picture>` : posterImg;
-  const heroBg = loop
-    ? `<div class="band__bg h-hero__film">${poster}<video class="h-hero__video" autoplay muted loop playsinline preload="auto" aria-hidden="true" tabindex="-1">${loop.phone ? `<source src="${escA(loop.phone)}" type="video/mp4" media="(max-width: 720px)">` : ''}${loop.webm ? `<source src="${escA(loop.webm)}" type="video/webm">` : ''}<source src="${escA(loop.mp4)}" type="video/mp4"></video></div>`
-    : gimg('g-hero-bud', { cls: 'band__bg h-hero__bg', alt: '', eager: true, sizes: '100vw' });
+  // ---------- 1. hero: the storefront at night under V2's scrim and key-light pool; the tagline, two equal buttons, and
+  // the featured products as one whole flush card at a time (menu.js's [data-banner] scroller: arrows and dots, never
+  // moving by itself) ------
+  // the backdrop is the storefront placeholder graded to night (site.storefront.night, tools/night-storefront.py, no
+  // AI). It is still the placeholder, so its note is in the hero as plain text (the owner: never shown without its
+  // note); the picture itself is decorative, inside the aria-hidden clip. Missing file or note: the build stops.
+  const sf = must(site.storefront, 'storefront');
+  const heroNote = must(String(sf.note ?? '').trim(), 'storefront.note');
+  // sizes: the width the picture is drawn at under object-fit: cover (home.css): phones 150vw tall, so 267vw wide; the
+  // 640px hero up to 1137px wide; wider, the full width
+  const heroBg = photo(ctx, must(sf.night, 'storefront.night'), { cls: 'band__bg h-hero__bg', alt: '', eager: true, sizes: '(max-width: 760px) 267vw, (max-width: 1137px) 1137px, 100vw' });
   // the mockup's two priced products (site.json), as the menu carries them; the kicker says "Featured", so both must be
   const feat = must(site.products, 'products').map((x) => {
     const p = must(m.byId.get(x.id), 'menu product ' + x.id);
@@ -142,6 +116,7 @@ ${slides}
 </div>
 ${featHtml}
 </div>
+<p class="h-hero__note">${esc(heroNote)}</p>
 </section>`;
 
   // ---------- 2. shop by category: V2's six tiles in menu bar order, each to its category page (Deals to /deals/); the
