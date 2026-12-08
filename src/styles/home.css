@@ -23,75 +23,85 @@
 }
 .h-cat:hover, .h-deal:hover, .h-brand:hover, .h-guide:hover { color: var(--bone); border-color: rgba(211, 214, 219, 0.42); box-shadow: var(--shadow-3); }
 
-/* ---------- 1. hero: the storefront at night under V2's scrim and key-light pool; the copy on the left, the featured
-   card on the right ---------- */
-.h-hero { --lx: 70%; --ly: 40%; display: grid; align-items: center; min-height: 640px; padding-block: 32px; overflow-x: clip; }
-/* the night storefront (site.storefront.night, 1672 x 941). Its lit sign spans 16.6-34.4% of the picture's height and
-   31.7-53.0% of its width (measured from the file). The picture stands on its foot, the lit shop behind the copy and
-   the card; where it is cut at the top (wide screens: drawn 56.28vw tall, the sign's top at 9.34vw), only as far as
-   keeps the sign whole, its top 16px under the header. */
+/* ---------- 1. hero (layout C, "shop-first": the owner's pick of three rendered layouts, 2026-12-08): the storefront
+   at night under V2's scrim and key-light pool, the copy on the left under the lit sign, and one row of three cards on
+   the hero's foot (the two featured products and one deal) ---------- */
+/* Desktop and tablet: the hero fills the first screen under the 157px header, 660-880px tall (--hero-h). The night
+   storefront (site.storefront.night, 1672 x 941; its lit sign spans 16.6-34.4% of the picture's height and 31.7-53.0%
+   of its width, measured from the file) is drawn --img-h tall under object-fit: cover and stands on its foot; where
+   it is cut at the top, only as far as keeps the sign whole, its top 16px under the header. --sign-b is then where the
+   sign ends, down from the hero's top, so the tagline starts just under it at every size. */
+.h-hero {
+  --lx: 70%; --ly: 40%;
+  --hero-h: clamp(660px, calc(100vh - 157px), 880px);
+  --img-h: max(var(--hero-h), 56.28vw);
+  --sign-b: calc(max(var(--hero-h) - var(--img-h), 16px - var(--img-h) * 0.166) + var(--img-h) * 0.344);
+  display: grid; min-height: var(--hero-h); padding-block: 0 32px; overflow-x: clip;
+}
 .h-hero__clip > .band__bg { position: absolute; inset: 0; width: 100%; height: 100%; aspect-ratio: auto; object-fit: cover; object-position: 50% max(100%, 16px - 9.34vw); border-radius: 0; }
-.h-hero__scrim { position: absolute; inset: 0; background-image: linear-gradient(90deg, rgba(0, 0, 0, 0.9) 0%, rgba(0, 0, 0, 0.72) 34%, rgba(0, 0, 0, 0.3) 62%, rgba(0, 0, 0, 0.5) 100%), linear-gradient(0deg, rgba(0, 0, 0, 0.8) 0%, rgba(0, 0, 0, 0) 32%); }
+/* dark behind the copy on the left and under the row of cards; the sign and the lit shop front stay bright */
+.h-hero__scrim { position: absolute; inset: 0; background-image: linear-gradient(90deg, rgba(0, 0, 0, 0.86) 0%, rgba(0, 0, 0, 0.6) 34%, rgba(0, 0, 0, 0.2) 62%, rgba(0, 0, 0, 0.42) 100%), linear-gradient(0deg, rgba(0, 0, 0, 0.9) 0%, rgba(0, 0, 0, 0.55) 30%, rgba(0, 0, 0, 0) 52%); }
 .h-hero .h-hero__pool { background-image: radial-gradient(44% 66% at var(--lx, 70%) var(--ly, 40%), rgba(211, 214, 219, 0.3) 0%, rgba(185, 188, 193, 0.1) 40%, rgba(0, 0, 0, 0) 72%); mix-blend-mode: screen; }
 /* the backdrop is the storefront placeholder, so its note is in the hero (the owner: never shown without its note):
-   bottom left, on the copy column's left edge (also past 1520px), over the scrim's darkest corner */
-.h-hero__note { position: absolute; bottom: 16px; left: max(var(--gutter), (100% - var(--wrap-wide)) / 2); right: var(--gutter); margin: 0; font-family: var(--font-ui); font-size: var(--fs-kicker); line-height: var(--lh-tight); color: var(--bone-2); text-shadow: 0 1px 8px rgba(0, 0, 0, 0.6); }
+   top right, on the wide column's right edge, over the dark front above the sign's lettering */
+.h-hero__note { position: absolute; top: 16px; right: max(var(--gutter), (100% - var(--wrap-wide)) / 2); left: var(--gutter); margin: 0; text-align: right; font-family: var(--font-ui); font-size: var(--fs-kicker); line-height: var(--lh-tight); color: var(--bone-2); text-shadow: 0 1px 8px rgba(0, 0, 0, 0.6); }
 
-.h-hero__inner { display: grid; grid-template-columns: minmax(0, 1fr) clamp(300px, 27vw, 380px); gap: clamp(24px, 4vw, 72px); align-items: center; }
-/* the copy column is a size container: the H1's first line (7.9em plus tracking) fits its width at 12cqi */
-.h-hero__copy { container-type: inline-size; min-width: 0; }
+/* one column: the copy from just above the sign's foot (the kicker beside the sign, the tagline under it), the row of
+   cards on the hero's foot, and the lit shop front in the space between them */
+.h-hero__inner { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr auto; padding-top: max(24px, var(--sign-b) - 22px); }
+/* the copy column is a size container: the H1's first line (7.9em plus tracking) fits its width at 9.8cqi */
+.h-hero__copy { grid-row: 1; container-type: inline-size; min-width: 0; max-width: 46rem; }
 .h-hero__kicker { margin-bottom: 16px; color: var(--bone); }
-.h-hero .h-hero__h1 { margin: 0; font-size: clamp(2.5rem, 12cqi, 7rem); line-height: 0.84; text-shadow: 0 2px 28px rgba(0, 0, 0, 0.65); }
+.h-hero .h-hero__h1 { margin: 0; font-size: clamp(2.5rem, 9.8cqi, 4.5rem); line-height: 0.84; text-shadow: 0 2px 28px rgba(0, 0, 0, 0.65); }
 .h-hero__h1 > span { display: block; }
 .h-hero__h1 .h-hero__l3 { margin-top: 0.14em; font-size: 0.52em; line-height: 1; letter-spacing: 0.03em; }
 /* the two buttons share one width: side by side when both labels fit, else stacked at full width */
 .h-hero__ctas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; max-width: 34rem; margin-top: clamp(20px, 3vh, 32px); }
 .h-hero__ctas .btn { min-width: 0; padding-inline: 18px; }
 @container (max-width: 32rem) { .h-hero__ctas { grid-template-columns: minmax(0, 1fr); } }
-/* short desktop windows (the owner reviews at 1280x585 and 1600x662): the copy starts level with the card instead of
-   centring on it, so the hero's buttons are on the first screen. Centred, they sat below it (bottom 650px at 1280x585)
-   under the taller V3 chrome; V2's were in view. */
-@media (min-width: 1024px) and (max-height: 760px) {
-  .h-hero, .h-hero__inner { align-items: start; }
+/* short windows (the owner reviews at 1280x585 and 1600x662): a smaller tagline, so the copy and the row of cards fit
+   the 660px hero under the sign and the hero's buttons stay on the first screen */
+@media (min-width: 761px) and (max-height: 860px) {
+  .h-hero .h-hero__h1 { font-size: clamp(2.5rem, 8.2cqi, 3.75rem); }
 }
 
-/* the featured products: menu.js's banner scroller. The track is the card's frame; each slide is exactly its width, so
-   one whole card shows at a time and an arrow or a dot moves it by one card. Nothing advances by itself. */
-.h-feat { min-width: 0; }
-.h-feat__track {
-  display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain;
-  border-radius: var(--r-lg); border: 1px solid rgba(255, 255, 255, 0.12);
-  background: radial-gradient(80% 44% at 50% 24%, rgba(211, 214, 219, 0.2), rgba(211, 214, 219, 0) 100%), #111111;
-  box-shadow: var(--shadow-3);
-}
-.h-feat__track::-webkit-scrollbar { display: none; }
-.h-feat__slide { position: relative; display: flex; flex: 0 0 100%; flex-direction: column; min-width: 0; scroll-snap-align: start; scroll-snap-stop: always; }
-.h-feat__media { flex: none; aspect-ratio: 3 / 2; padding: 18px 18px 0; } /* the card about 520px tall at 380px wide */
+/* the row of cards on the hero's foot: the two featured products (picture, brand, name, prices, Add to cart) and one
+   deal (its cut-out, its words, a link to the products it covers), each a flush card of dark glass. Each card's heading
+   link opens it (its ::after covers the card); the add button sits above that. No arrows, dots or autoplay. */
+.h-feat { grid-row: 3; min-width: 0; margin-top: 18px; }
+.h-feat__row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.h-feat__card { position: relative; display: flex; min-width: 0; overflow: hidden; border-radius: var(--r-lg); border: 1px solid rgba(255, 255, 255, 0.12); background-color: rgba(14, 14, 14, 0.88); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); box-shadow: var(--shadow-3); }
+.h-feat__media { flex: none; width: 128px; padding: 12px; }
 .h-feat__media img { width: 100%; height: 100%; object-fit: contain; }
-.h-feat__body { display: flex; flex: 1; flex-direction: column; padding: 14px 20px 20px; }
-.h-feat__k { margin-bottom: 10px; color: var(--sun); }
+.h-feat__body { display: flex; flex: 1; flex-direction: column; min-width: 0; padding: 14px 16px 16px 2px; }
+.h-feat__k { margin-bottom: 6px; color: var(--sun); }
 .h-feat__brand { font: 600 0.8125rem/1.3 var(--font-ui); letter-spacing: 0.1em; text-transform: uppercase; color: var(--bone-3); }
-.h-feat__name { margin-top: 4px; font-size: clamp(1.5rem, 1.15rem + 0.7vw, 1.9rem); line-height: 0.95; }
+.h-feat__name { margin-top: 4px; font-size: 1.3rem; line-height: 0.95; }
 .h-feat__name a { text-decoration: none; }
-.h-feat__name a::after { content: ""; position: absolute; inset: 0; z-index: 1; } /* the whole card opens the product */
-.h-feat__unit { margin-top: 6px; font: 500 0.875rem/1.4 var(--font-ui); color: var(--bone-3); }
-.h-feat__price { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; margin-top: auto; padding-top: 12px; font-family: var(--font-ui); font-variant-numeric: tabular-nums; }
+.h-feat__name a::after { content: ""; position: absolute; inset: 0; z-index: 1; } /* the whole card opens it */
+.h-feat__price { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; margin-top: auto; padding-top: 6px; font-family: var(--font-ui); font-variant-numeric: tabular-nums; }
 .h-feat__price strong { font-size: 1.375rem; font-weight: 700; line-height: 1.2; color: var(--sun); }
 .h-feat__price s { font-size: 0.9375rem; line-height: 1.2; color: var(--bone-3); }
-.h-feat__add { position: relative; z-index: 2; width: 100%; margin-top: 14px; }
+.h-feat__add { position: relative; z-index: 2; width: 100%; margin-top: 10px; }
 .h-feat__add .m-badge { margin-left: 2px; }
-/* arrows and dots under the card (never on it); a hidden arrow leaves the dots where they are */
-.h-feat__ctrl { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; gap: 8px; margin-top: 12px; }
-.h-feat__go { grid-row: 1; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; color: var(--bone); border: 1px solid rgba(211, 214, 219, 0.34); background-color: rgba(12, 12, 12, 0.94); transition: color var(--t-fast), background-color var(--t-fast), border-color var(--t-fast); }
-.h-feat__go--prev { grid-column: 1; }
-.h-feat__go--next { grid-column: 3; }
-.h-feat__go .ico { width: 22px; height: 22px; }
-.h-feat__go:hover { color: var(--sun-ink); background-color: var(--sun); border-color: var(--sun); }
-.h-feat__dots { grid-column: 2; grid-row: 1; display: flex; justify-content: center; }
-.h-feat__dot { position: relative; width: 44px; height: 44px; border-radius: var(--r-pill); }
-.h-feat__dot::before { content: ""; position: absolute; left: 50%; top: 50%; width: 10px; height: 10px; border-radius: var(--r-pill); translate: -50% -50%; background-color: rgba(246, 242, 234, 0.42); transition: width var(--t-med) var(--ease-out), background-color var(--t-fast); }
-.h-feat__dot:hover::before { background-color: var(--bone); }
-.h-feat__dot[aria-current]::before { width: 24px; background-color: var(--sun); }
+/* the deal: its cut-out on a lit pool, its words in the Deals section's type */
+.h-feat__card--deal .h-feat__media { background: radial-gradient(60% 60% at 50% 50%, rgba(211, 214, 219, 0.22), rgba(0, 0, 0, 0) 75%); }
+.h-feat__card--deal .h-feat__body { justify-content: center; }
+.h-feat__big { display: block; font-size: 3.2rem; line-height: 0.85; white-space: nowrap; color: var(--sun); text-shadow: 0 0 40px rgba(211, 214, 219, 0.25); }
+.h-feat__what { display: block; margin-top: 6px; font-size: var(--fs-3); line-height: 0.95; }
+/* tablets (1100px and below): the photo is drawn to the hero's height here (wider than the screen, cut at the sides),
+   so the sign sits further left, over the copy column; the copy starts under the sign, kicker included. Three cards side by side get too narrow, so the row
+   scrolls sideways, edge to edge, about two cards in view and the next one peeking in. */
+@media (max-width: 1100px) {
+  .h-hero__inner { padding-top: calc(var(--sign-b) + 12px); }
+  /* the lit shop front is behind the second button here: a smoked fill, as phones have (mobile.css); :where keeps it
+     below .btn--glass:hover */
+  :where(.h-hero) .btn--glass { background-color: rgba(22, 22, 22, 0.92); }
+  .h-feat { margin-inline: calc(var(--gutter) * -1); }
+  .h-feat__row { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: min(400px, 46%); overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--gutter); padding-inline: var(--gutter); scrollbar-width: none; overscroll-behavior-x: contain; }
+  .h-feat__row::-webkit-scrollbar { display: none; }
+  .h-feat__card { scroll-snap-align: start; }
+}
 
 /* ---------- 2. shop by category: six flush tiles (art on top, the label below) ---------- */
 .h-cats__list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(10px, 1.4vw, 20px); }
@@ -180,18 +190,21 @@
 
   /* 1. hero: the night storefront is a window at the top (--sf-h tall, so drawn 1.7768 x --sf-h wide), its sign centred
      (the sign's middle sits at 42.35% of the picture's width: 112.9vw, or 511.7px at the 680px cap) and clear above the
-     copy, which starts under it; the picture fades into the page behind the buttons. Then the copy, then the card. The
-     placeholder note sits at the top, over the dark front above the sign. */
-  .h-hero { --sf-h: min(150vw, 680px); min-height: 0; padding-block: calc(var(--sf-h) * 0.38) 32px; align-items: start; }
-  .h-hero__inner { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+     copy, which starts under it; the picture fades into the page behind the buttons. Then the copy, then the row of
+     cards, which scrolls sideways (one card and the next one's edge in view). The placeholder note sits at the top,
+     over the dark front above the sign. */
+  .h-hero { --sf-h: min(150vw, 680px); min-height: 0; padding-block: calc(var(--sf-h) * 0.38) 28px; align-items: start; }
+  .h-hero__inner { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; gap: 28px; padding-top: 0; }
+  .h-feat { grid-row: auto; margin-top: 0; }
+  .h-feat__row { grid-auto-columns: 84%; gap: 12px; }
+  .h-feat__media { width: 104px; }
   .h-hero__clip > .band__bg {
     bottom: auto; height: var(--sf-h); object-position: calc(50vw - min(112.9vw, 511.7px)) 0;
     -webkit-mask-image: linear-gradient(180deg, #000 60%, transparent 100%); mask-image: linear-gradient(180deg, #000 60%, transparent 100%);
   }
   .h-hero__scrim { background-image: linear-gradient(180deg, rgba(0, 0, 0, 0.5) 0, rgba(0, 0, 0, 0.3) calc(var(--sf-h) * 0.16), rgba(0, 0, 0, 0.3) calc(var(--sf-h) * 0.34), rgba(0, 0, 0, 0.74) calc(var(--sf-h) * 0.44), rgba(0, 0, 0, 0.8) 100%); }
-  .h-hero__note { top: 12px; bottom: auto; }
+  .h-hero__note { top: 12px; text-align: left; }
   .h-hero__kicker { margin-bottom: 24px; }
-  .h-feat__body { padding: 12px 16px 16px; }
 
   /* 2. categories: two across; the label alone under the art */
   .h-cats__list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
@@ -238,12 +251,10 @@
 /* ---------- reduced motion: nothing zooms or slides ---------- */
 @media (prefers-reduced-motion: reduce) {
   .h-cat:hover .h-cat__media > img, .h-guide:hover .h-guide__media > img { transform: none; }
-  .h-cat__media > img, .h-guide__media > img, .h-feat__dot::before { transition: none; }
+  .h-cat__media > img, .h-guide__media > img { transition: none; }
 }
 
-/* ---------- forced colours: the current dot and the selected tab keep a mark of their own ---------- */
+/* ---------- forced colours: the selected tab keeps a mark of its own ---------- */
 @media (forced-colors: active) {
-  .h-feat__dot::before { background-color: CanvasText; }
-  .h-feat__dot[aria-current]::before { background-color: Highlight; }
   .h-tab[aria-selected="true"] { outline: 3px solid Highlight; }
 }

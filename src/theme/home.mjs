@@ -1,10 +1,10 @@
 // home.mjs - the home page "/" (V3, shop-first; NOIR PLATINUM). Sections, in order: h-hero (the storefront at night
-// behind the tagline, two buttons and a pager of featured products), h-cats, h-deals, h-menu (the menu's own product
-// cards in tabs), h-brands, h-rewards, h-visit (the store card) and h-guides. Every fact is read from ctx.site (site.json), ctx.menu (menu.json, through
+// behind the tagline and two buttons, with a row of the featured products and a deal at its foot), h-cats, h-deals,
+// h-menu (the menu's own product cards in tabs), h-brands, h-rewards, h-visit (the store card) and h-guides. Every fact is read from ctx.site (site.json), ctx.menu (menu.json, through
 // menuOf) or ctx.ia (ia.json), never retyped; new words are neutral glue only (section labels, button labels).
-// No inline JS: menu.js gives the pager its arrows and dots (its [data-banner] scroller) and the menu its tabs
-// ([data-tabs]); without scripts every product, price and link is still on the page. Nothing here moves by itself but
-// the section heads, which reveal as they scroll into view (never a link, a button or a card).
+// No inline JS: menu.js gives the menu its tabs ([data-tabs]) and the add buttons their cart; without scripts every
+// product, price and link is still on the page. Nothing here moves by itself but the section heads, which reveal as
+// they scroll into view (never a link, a button or a card).
 import { page, icon, CAT_ART } from './shell.mjs';
 import { esc, escA, linkAttrs, gimg, photo, absUrl, hasGenerated, imgUrl } from './util.mjs';
 import { menuOf, row, pimg, priceHtml, dealHref, catPath, SHOP, DEALS, REWARDS, SAMPLE_NOTE } from './menu.mjs';
@@ -39,13 +39,16 @@ const tabItems = (m, slug) => { const all = m.inCat(slug); return [...all.filter
 
 // picture widths (CSS sizes) of the home page's own tiles
 const SIZES = {
-  feat: '(max-width: 760px) calc(100vw - 72px), 340px',
+  feat: '(max-width: 760px) 80px, 104px',
   cat: '(max-width: 760px) 46vw, (max-width: 1179px) 31vw, 220px',
   deal: '(max-width: 1023px) 140px, 260px',
   brand: '(max-width: 760px) 120px, 300px',
   visit: '(min-width: 900px) min(48vw, 700px), 100vw',
   guide: '(max-width: 760px) 92vw, (max-width: 1023px) 31vw, 440px',
 };
+
+// each site.json deal's cut-out (the hero's deal card and the Deals section's tiles)
+const DEAL_ART = { 'flower-25': 'watermelon-sherbet.webp', 'crescendo-10': 'thc-crescendo.webp', 'prerolls-25': 'high-90s-preroll-pack.webp' };
 
 export async function render(ctx) {
   const site = must(ctx.site, 'site.json');
@@ -66,9 +69,10 @@ export async function render(ctx) {
   const cta = must(ia.cta, 'ia.cta');
   const promo = must(ia.promo, 'ia.promo');
 
-  // ---------- 1. hero: the storefront at night under V2's scrim and key-light pool; the tagline, two equal buttons, and
-  // the featured products as one whole flush card at a time (menu.js's [data-banner] scroller: arrows and dots, never
-  // moving by itself) ------
+  // ---------- 1. hero (layout C, "shop-first": the owner's pick of three rendered layouts, 2026-12-08): the storefront
+  // at night under V2's scrim and key-light pool; the tagline and two equal buttons on the left under the lit sign; at
+  // its foot one row of three cards, the two featured products and one deal (no arrows or dots: all three in view on
+  // desktop, a sideways row on tablets and phones) ------
   // the backdrop is the storefront placeholder graded to night (site.storefront.night, tools/night-storefront.py, no
   // AI). It is still the placeholder, so its note is in the hero as plain text (the owner: never shown without its
   // note); the picture itself is decorative, inside the aria-hidden clip. Missing file or note: the build stops.
@@ -83,28 +87,37 @@ export async function render(ctx) {
     if (!p.featured) throw new Error('home: ' + x.id + ' is shown as featured but menu.json does not feature it');
     return p;
   });
-  // only the first slide is on screen at load, so only its picture loads eagerly
-  const slides = feat.map((p, i) => `<li class="h-feat__slide" data-p="${escA(p.id)}">
+  // the deal: the first site.json deal that neither featured product's sale price already shows (menu.json dealRules,
+  // the rule menu.mjs prices a product by), so the row holds three different offers. None left: the build stops.
+  const rules = must(ctx.menu && ctx.menu.dealRules, 'menu.json dealRules');
+  const covers = (d, p) => {
+    const r = must(rules.find((x) => x.deal === d.id), 'deal rule ' + d.id);
+    return (r.ids ? r.ids.includes(p.id) : r.category === p.category) && !(r.except || []).includes(p.id);
+  };
+  const heroDeal = must(deals.find((d) => !feat.some((p) => covers(d, p))), 'a deal that neither featured product already shows');
+  // the first product's picture loads eagerly (on screen at load at every width); the rest as the browser sees fit
+  const cards = feat.map((p, i) => `<li class="h-feat__card" data-p="${escA(p.id)}">
 <div class="h-feat__media">${pimg(ctx, p, { sizes: SIZES.feat, eager: i === 0 })}</div>
 <div class="h-feat__body">
 <p class="kicker h-feat__k">Featured</p>
 <p class="h-feat__brand">${esc(p.brandName)}</p>
 <h3 class="h-feat__name"><a${linkAttrs(p.href)}>${esc(p.name)}</a></h3>
-<p class="h-feat__unit">${esc(p.unit)}</p>
 <p class="h-feat__price">${priceHtml(p)}</p>
 <button class="btn btn--sun h-feat__add" type="button" data-add="${escA(p.id)}" data-name="${escA(p.name)}">${icon('cart')}Add to cart<span class="sr-only">: ${esc(p.name)}</span><span class="m-badge" data-in hidden></span></button>
 </div>
-</li>`).join('\n');
-  const featHtml = `<section class="h-feat" aria-roledescription="carousel" aria-labelledby="h-feat-h" data-banner>
-<h2 id="h-feat-h" class="sr-only">Featured products</h2>
-<ul class="h-feat__track" role="list" data-banner-track>
-${slides}
-</ul>
-<div class="h-feat__ctrl">
-<button class="h-feat__go h-feat__go--prev" type="button" data-banner-go="-1" hidden>${icon('left')}<span class="sr-only">Previous product</span></button>
-<div class="h-feat__dots" data-banner-dots hidden>${feat.map((p, i) => `<button class="h-feat__dot" type="button" data-slide-to="${i}"${i ? '' : ' aria-current="true"'}><span class="sr-only">Product ${i + 1} of ${feat.length}</span></button>`).join('')}</div>
-<button class="h-feat__go h-feat__go--next" type="button" data-banner-go="1" hidden>${icon('right')}<span class="sr-only">Next product</span></button>
+</li>`);
+  cards.push(`<li class="h-feat__card h-feat__card--deal" data-deal="${escA(heroDeal.id)}">
+<div class="h-feat__media">${photo(ctx, must(DEAL_ART[heroDeal.id], 'deal art ' + heroDeal.id), { alt: '', cls: 'cut', sizes: SIZES.feat })}</div>
+<div class="h-feat__body">
+<p class="kicker h-feat__k">Deal</p>
+<h3 class="h-feat__name"><a${linkAttrs(dealHref(ctx, heroDeal))}><span class="h-feat__big">${esc(heroDeal.big)}</span> <span class="h-feat__what">${esc(heroDeal.what)}</span></a></h3>
 </div>
+</li>`);
+  const featHtml = `<section class="h-feat" aria-labelledby="h-feat-h">
+<h2 id="h-feat-h" class="sr-only">Featured products and deals</h2>
+<ul class="h-feat__row" role="list">
+${cards.join('\n')}
+</ul>
 </section>`;
   const heroHtml = `<section class="h-hero band band--void" data-spot aria-labelledby="h-hero-h1">
 <div class="band__clip h-hero__clip" aria-hidden="true">${heroBg}<span class="h-hero__scrim"></span><span class="pool h-hero__pool"></span></div>
@@ -136,7 +149,6 @@ ${head('Menu', 'Shop by <span class="accent">category</span>', 'h-cats-h')}
 
   // ---------- 3. deals: one flush tile per site.json deal, to the products it covers (dealHref): the cut-out on a lit
   // pool on top, then the deal's own words ----------
-  const DEAL_ART = { 'flower-25': 'watermelon-sherbet.webp', 'crescendo-10': 'thc-crescendo.webp', 'prerolls-25': 'high-90s-preroll-pack.webp' };
   const dealsHtml = `<section class="h-deals band band--lit" aria-labelledby="h-deals-h">
 <div class="wrap wrap--wide">
 ${head('Deals', 'Shop the <span class="accent">deals</span>', 'h-deals-h', `<a class="link-arrow h-top__link"${linkAttrs(promo.href)}>${esc(promo.cta)}${icon('arrow')}</a>`)}

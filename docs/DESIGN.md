@@ -84,7 +84,7 @@ page. The look above is unchanged.
   the main bar (Shop and Learn mega menus, Deals, Rewards, Events, Visit us, Order now).
 - **Footer:** the insider sign-up card (Rewards and Events carry their own sign-up instead), a store column with the
   live status and facts, the link columns, the wordmark.
-- **Home page order:** hero (two buttons and a featured-product card with a two-product pager), shop by category (six
+- **Home page order:** hero (the kicker, tagline and two buttons on the left, and one row along its foot with the two featured products and one deal), shop by category (six
   tiles), deals, on the menu (one tab per category, each a sideways row of the menu's own cards; without JavaScript
   every row shows with its heading), brands on the menu, rewards, the store card, guides.
 - **Home hero backdrop:** the storefront placeholder made to look like night (asked for 2026-12-08), a still image
@@ -92,8 +92,12 @@ page. The look above is unchanged.
   nothing. The lit sign and the shop's lights keep their brightness while everything else goes dark and cool.
   Desktop: the picture stands on its foot under V2's scrim and key-light pool. On wide screens the top is cropped only
   so far that the sign stays whole. Phones: the picture is a window at the top, the sign centred above the copy,
-  fading into the page behind the buttons. It is still the placeholder, so its note is in the hero (bottom left on
+  fading into the page behind the buttons. It is still the placeholder, so its note is in the hero (top right on
   desktop, at the top on phones).
+- **Home hero row:** the kicker, tagline and two buttons sit on the left under the lit sign. One row runs along the
+  hero's foot: the two featured products and one deal (the first deal that neither product's sale price already
+  shows), no arrows or dots. Desktop shows all three cards in view; phones and tablets (up to about 1100 px wide) scroll
+  the row sideways, the next card peeking in.
 - **Visit us (`/contact/`):** hero (Order now, Send a message), the store card (photo, status, facts, pick-up steps) and
   the message form, a demo that never sends.
 - **Rows:** the previous and next buttons sit in the row's heading, before "View all", from 1024 px, never over a card.
@@ -104,7 +108,7 @@ page. The look above is unchanged.
 Scroll reveals (fade-up with the light coming on, staggered), parallax, tilt, the pointer-follow key light, mega menus
 with hover intent, a continuous fast light sweep across the footer wordmark, HIGH GRADE set on one line (a band crosses
 it every 2 s; paused while off screen). No V3 page has a marquee or an auto-rotating strip: the promo line is static,
-and the home page's product pager and card rows move only when asked. All of it stops under
+and the home page's card rows move only when asked. All of it stops under
 `prefers-reduced-motion: reduce`, and every revealed element is visible without JavaScript.
 
 ## Accessibility

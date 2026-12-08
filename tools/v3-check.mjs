@@ -321,8 +321,31 @@ await group('home', async () => {
     alt: him.map((t) => attrOf(t.tag, 'alt')), first: him.every((t) => attrOf(t.tag, 'fetchpriority') === 'high' && attrOf(t.tag, 'loading') === 'eager'),
     video: tagsOf(hero).some((t) => t.name === 'video'), note: withClass(hero, 'h-hero__note').map((t) => textOf(outer(hero, t))),
   }, { img: 1, night: true, alt: [''], first: true, video: false, note: [NOTE] });
-  check('home-feature', withClass(h, 'h-feat__slide').map((t) => { const x = outer(h, t); const id = attrOf(t.tag, 'data-p'); return [id, withAttr(x, 'data-add', id).length === 1]; }),
-    [['watermelon-sherbert', true], ['crescendo', true]]);
+  // the hero row: the two products of site.json in order, then the first deal that neither product's sale price shows
+  // (menu.json dealRules: ids cover those products, a category covers its products except `except`)
+  {
+    const feat = withClass(h, 'h-feat', 'section')[0];
+    const fx = feat ? outer(h, feat) : '';
+    const covers = (r, id) => { const p = menu.products.find((x) => x.id === id); return r.ids ? r.ids.includes(id) : !!p && p.category === r.category && !(r.except || []).includes(id); };
+    const deal = site.deals.find((d) => { const r = menu.dealRules.find((x) => x.deal === d.id); return r && !site.products.some((p) => covers(r, p.id)); });
+    const dealCards = withClass(fx, 'h-feat__card--deal', 'li');
+    const dx = dealCards[0] ? outer(fx, dealCards[0]) : '';
+    const prodCards = withClass(fx, 'h-feat__card', 'li').filter((t) => !classes(t).includes('h-feat__card--deal'));
+    check('home-feature: the two product cards in order, each with its one add button', prodCards.map((t) => { const id = attrOf(t.tag, 'data-p'); return [id, withAttr(outer(fx, t), 'data-add', id).length === 1]; }),
+      site.products.map((p) => [p.id, true]));
+    check('home-feature: one deal card, the first deal neither product shows, one link, its words, the kicker', {
+      cards: dealCards.length, deal: dealCards.map((t) => attrOf(t.tag, 'data-deal')),
+      links: links(dx).map(([hr]) => hr), text: deal ? links(dx).map(([, t]) => t.includes(deal.big) && t.includes(deal.what)) : null,
+      kicker: withClass(dx, 'h-feat__k', 'p').map((t) => textOf(outer(dx, t))),
+    }, { cards: 1, deal: [deal && deal.id], links: [deal && dealHref(ctx, deal)], text: [true], kicker: ['Deal'] });
+    check('home-feature: the hidden heading names the row', withAttr(fx, 'id', 'h-feat-h').map((t) => [t.name, classes(t).includes('sr-only'), textOf(outer(fx, t))]) .concat([[attrOf(feat ? feat.tag : '', 'aria-labelledby')]]),
+      [['h2', true, 'Featured products and deals'], ['h-feat-h']]);
+    const PAGER_ATTRS = ['aria-roledescription', 'data-banner', 'data-banner-track', 'data-banner-dots', 'data-banner-go', 'data-slide-to'];
+    check('home-feature: no pager inside the row', {
+      attrs: tagsOf(fx).filter((t) => PAGER_ATTRS.some((a) => attrOf(t.tag, a) !== null)).length,
+      classes: tagsOf(fx).filter((t) => ['h-feat__ctrl', 'h-feat__track', 'h-feat__slide'].some((c) => classes(t).includes(c))).length,
+    }, { attrs: 0, classes: 0 });
+  }
 
   const tiles = (c, cls) => withClass(sec(c), cls, 'a').map((t) => attrOf(t.tag, 'href'));
   const byLabel = new Map(site.categories.map((c) => [c.label, c]));
@@ -536,16 +559,29 @@ await group('browser', async () => {
       return [{ chip: got.some(([id]) => id === 'm-store'), all: got }, { chip: true, all: got.map(([id]) => [id, 'dialog']) }];
     });
 
-    // 5. the hero's product pager: one whole card at a time, only when asked
-    await test('hero-pager: the next arrow brings the second product, whole', async () => {
+    // 5. the hero row: three whole cards (two products, one deal), no pager; one row in view on desktop, sideways on phones
+    const HERO_ROW = `(()=>{const row=document.querySelector('.h-feat__row'),cs=[...document.querySelectorAll('.h-feat .h-feat__card')],W=innerWidth;if(!row||cs.length!==3)return 'missing';
+      const rs=cs.map((c)=>c.getBoundingClientRect()),rr=row.getBoundingClientRect();
+      return {n:cs.length,pager:!!document.querySelector('.h-feat [data-banner-go],.h-feat [data-slide-to],.h-feat .h-feat__ctrl'),rowScroll:row.scrollWidth>row.clientWidth+1,pageScroll:document.documentElement.scrollWidth>W,
+        oneRow:new Set(rs.map((r)=>Math.round(r.top))).size===1,inView:rs.every((r)=>r.left>=-0.5&&r.right<=W+0.5),bottom:Math.max(...rs.map((r)=>r.bottom)),first:rs[0].left>=-0.5&&rs[0].right<=W+0.5,second:rs[1].left>=-0.5&&rs[1].left<W,
+        sized:rs.every((r)=>r.width>0&&r.height>0)&&rr.width>0}})()`;
+    await test('hero-row at 1440: one row of three whole cards, all in view, the hero fits the first screen', async () => {
+      await pg.viewport(1440, 900, false);
       await at('/');
-      const arrow = await shown('.h-feat [data-banner-go="1"]');
-      await click('.h-feat [data-banner-go="1"]');
-      await sleep(900);
-      const dots = await pg.eval(`[...document.querySelectorAll('.h-feat [data-slide-to]')].map((d)=>d.getAttribute('aria-current'))`);
-      const fit = await pg.eval(`(()=>{const tr=document.querySelector('.h-feat [data-banner-track]').getBoundingClientRect();return [...document.querySelectorAll('.h-feat .h-feat__slide')].map((x)=>{const r=x.getBoundingClientRect();return r.left>=tr.left-1&&r.right<=tr.right+1})})()`);
-      return [{ arrow, dots, fit }, { arrow: true, dots: [null, 'true'], fit: [false, true] }];
+      const g = await pg.eval(HERO_ROW);
+      return [{ n: g.n, pager: g.pager, rowScroll: g.rowScroll, pageScroll: g.pageScroll, oneRow: g.oneRow, inView: g.inView, fits: g.bottom <= 900 && g.bottom > 0, sized: g.sized },
+        { n: 3, pager: false, rowScroll: false, pageScroll: false, oneRow: true, inView: true, fits: true, sized: true }];
     });
+    for (const [w, hgt] of [[390, 844], [360, 780]]) {
+      await test(`hero-row at ${w}: the row scrolls sideways, the first card whole, the second peeks in, the page does not scroll`, async () => {
+        await pg.viewport(w, hgt, true);
+        await at('/');
+        const g = await pg.eval(HERO_ROW);
+        return [{ n: g.n, pager: g.pager, rowScroll: g.rowScroll, pageScroll: g.pageScroll, first: g.first, second: g.second, sized: g.sized },
+          { n: 3, pager: false, rowScroll: true, pageScroll: false, first: true, second: true, sized: true }];
+      });
+    }
+    await pg.viewport(1440, 900, false);
 
     // 6. phones: no sideways scroll, four whole cards in two columns, the tabs and the store bar fit
     for (const w of [390, 360]) {
