@@ -1,9 +1,27 @@
 {
-  "_note": "Brand facts. The ONLY source is the Figma design file the pitch started from (key Y7fNTMOYeH60Moy9WkweKp), dumped 2026-10-30 to facts/figma-dump.json; every value carries the Figma node it came from. 'status: unconfirmed' values are placeholders or conflicts in the mockup: never render them as facts (see docs/OPEN-DECISIONS.md). Nothing here comes from the site whose architecture was adopted. OWNER, 2026-12-07: High Grade is a storefront and does not deliver. The mockup was laid out as a delivery service, so its tagline, its delivery hours, its list of delivery areas, its region (taken from that list) and its 'Top products' delivery links are not used, and no page may say or suggest delivery (src/build.mjs refuses a build that does).",
+  "_note": "Brand facts. The source is the Figma design file the pitch started from (key Y7fNTMOYeH60Moy9WkweKp), dumped 2026-10-30 to facts/figma-dump.json; every value carries the Figma node it came from. The one exception (CLIENT, 2026-12-09): gbp, contact.address and contact.phone come from High Grade's Google Business Profile, each with its source. 'status: unconfirmed' values are placeholders or conflicts in the mockup: never render them as facts (see docs/OPEN-DECISIONS.md). Nothing here comes from the site whose architecture was adopted. OWNER, 2026-12-07: High Grade is a storefront and does not deliver. The mockup was laid out as a delivery service, so its tagline, its delivery hours, its list of delivery areas, its region (taken from that list) and its 'Top products' delivery links are not used, and no page may say or suggest delivery (src/build.mjs refuses a build that does).",
   "name": "High Grade",
   "wordmark": "HIGH GRADE",
   "origin": "https://sgen-sites.github.io/highgrade-redesign-blaze-v3",
   "ageGateKey": "highgrade-age-ok",
+  "cookieKey": "highgrade-blaze-v3-cookie-consent",
+  "privacy": {
+    "effective": "December 9, 2026",
+    "source": "CLIENT, 2026-12-09: a privacy policy page, linked from the footer. Plain-language copy written to the site as built (its forms, browser storage, no analytics or ad cookies, no third-party loads); for counsel to review before launch"
+  },
+  "gbp": {
+    "name": "High Grade Weed Dispensary Brentwood",
+    "h1Lines": [
+      "High Grade",
+      "Weed Dispensary",
+      "Brentwood"
+    ],
+    "url": "https://www.google.com/maps/place/High+Grade+Weed+Dispensary+Brentwood/data=!4m2!3m1!1s0x0:0xe190f085260bfc91",
+    "opens": "Opens Dec 18",
+    "hours": null,
+    "read": "2026-12-09",
+    "source": "CLIENT, 2026-12-09 (relayed by the owner): the home H1 is the profile's name, and the address and phone are the profile's. The profile listed no hours on 2026-12-09 ('Opens Dec 18'), so hours.pickup stays the mockup's."
+  },
   "tagline": {
     "lines": [
       "Premium Cannabis",
@@ -18,7 +36,7 @@
       "value": "8 AM - 10 PM",
       "source": "Figma 519:2 y 869/998",
       "timeZone": "America/Los_Angeles",
-      "timeZoneWhy": "the store is in California (its address is still to be confirmed). The open or closed status is worked out in this zone, never the visitor's, and assumes these hours on every day of the week (the weekly hours are unconfirmed)"
+      "timeZoneWhy": "the store is in Los Angeles, California (contact.address, from its Google Business Profile). The open or closed status is worked out in this zone, never the visitor's, and assumes these hours on every day of the week (the weekly hours are unconfirmed)"
     },
     "footerWeekly": {
       "value": "Monday - Saturday: XX am-XX pm / Sunday: XX am- XX pm",
@@ -174,6 +192,8 @@
       "ZIP code"
     ],
     "button": "Sign-up",
+    "offer": "Get a free eighth of premium flower",
+    "offerNote": "the title without its 'Refer a friend,' lead, for a card or slide that already says 'Refer a friend' (CLIENT, 2026-12-09: refer-a-friend is an offer on /deals/, not a reward)",
     "source": "Figma 519:2 y 4088-4276",
     "conflict": "the mockup footer link says 'Refer a friend (get $20)'; the two offers differ - keep the in-page offer as the headline, show the footer link text as written, flag in OPEN-DECISIONS"
   },
@@ -188,22 +208,40 @@
     "button": "Sign-up",
     "source": "Figma 519:2 y 7317-7494"
   },
+  "rewardsSignup": {
+    "kicker": "Rewards",
+    "title": "Join High Grade Rewards",
+    "titleLines": [
+      "Join",
+      "High Grade",
+      "Rewards"
+    ],
+    "body": "Don't miss out on rewards, special offers and limited editions. Sign up to become a member.",
+    "fields": [
+      "Name",
+      "Email",
+      "ZIP code"
+    ],
+    "button": "Sign-up",
+    "source": "CLIENT, 2026-12-09 (relayed by the owner): rewards is a sign-up form, not refer-a-friend, and the 25%-off first-customer offer is a deal. The home page's bottom form and the /rewards/ page are this sign-up; fields and button are the mockup's sign-up form (Figma 519:2 y 7317-7494). No rewards mechanics (points, amounts) are stated."
+  },
   "contact": {
     "address": {
-      "label": "MODESTO",
-      "line": "3200 S. Susan St. Santa Ana, CA 92704, USA",
-      "status": "unconfirmed",
-      "why": "the mockup labels a Santa Ana street address 'MODESTO', and the store's real address has not been confirmed (owner asked 2026-12-07). V3 (2026-12-08): never render it; every address spot reads contact.pending"
+      "line": "12071 Wilshire Blvd, Los Angeles, CA 90025",
+      "status": "confirmed",
+      "source": "High Grade's Google Business Profile (gbp.url), read 2026-12-09; replaces the mockup's Santa Ana street, which was never the store's"
     },
     "license": {
       "value": "1234567890",
       "status": "unconfirmed",
       "why": "placeholder licence number in the mockup; never render a licence number"
     },
-    "phone": null,
-    "email": null,
-    "pending": "To be confirmed",
-    "pendingWhy": "V3 (owner, 2026-12-08): the store bar, the store card and the footer show where the address and phone go, each marked with this until High Grade confirms them"
+    "phone": {
+      "display": "(310) 866-3641",
+      "tel": "+13108663641",
+      "source": "High Grade's Google Business Profile (gbp.url), read 2026-12-09: +1 310-866-3641"
+    },
+    "email": null
   },
   "storefront": {
     "photo": "storefront-placeholder.webp",

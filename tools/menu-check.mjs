@@ -46,7 +46,8 @@ b.on((m) => {
   if (m.method === 'Log.entryAdded' && m.params.entry.level === 'error') errors.push(m.params.entry.text + ' ' + (m.params.entry.url || ''));
 });
 await pg.send('Log.enable');
-await pg.send('Page.addScriptToEvaluateOnNewDocument', { source: "try{localStorage.setItem('highgrade-age-ok','1')}catch(e){}" });
+// past the 21+ gate, and a cookie choice made, so the cookie bar stays out of the menu checks
+await pg.send('Page.addScriptToEvaluateOnNewDocument', { source: "try{localStorage.setItem('highgrade-age-ok','1');localStorage.setItem('highgrade-blaze-v3-cookie-consent','all')}catch(e){}" });
 let bad = 0, done = 0;
 const same = (a, c) => JSON.stringify(a) === JSON.stringify(c);
 const ok = (name, got, want) => { done++; const good = same(got, want); if (!good) bad++; console.log((good ? 'ok    ' : 'FAIL  ') + name + (good ? '' : `\n        got  ${JSON.stringify(got)}\n        want ${JSON.stringify(want)}`)); };

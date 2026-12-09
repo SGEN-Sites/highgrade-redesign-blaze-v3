@@ -14,7 +14,7 @@
 .s-chips .chip { min-height: 44px; display: inline-flex; align-items: center; }
 
 /* shared backdrop layers (inside .band__clip) */
-.s-guide__pool, .s-law__pool, .s-rhero__pool, .s-rhero__rose, .s-first__pool, .s-insider__pool { position: absolute; inset: 0; }
+.s-guide__pool, .s-law__pool, .s-rhero__pool, .s-rhero__rose { position: absolute; inset: 0; }
 
 /* the pill heading (the Figma's MENU idiom): the H1 on /rewards/ */
 .s-pill { display: flex; width: fit-content; max-width: 100%; align-items: center; margin: 6px 0 10px; padding: 0.16em 0.6em 0.04em; border-radius: var(--r-pill); background: var(--sun); color: var(--sun-ink); font-family: var(--font-display); font-weight: 400; font-size: clamp(3.2rem, 6.6vw, 5.8rem); line-height: 0.9; letter-spacing: 0.02em; text-transform: uppercase; box-shadow: var(--glow-sun); }
@@ -67,21 +67,35 @@
 .s-rhero__form { position: relative; padding: clamp(20px, 2.6vw, 32px); }
 .s-rhero__cut { position: absolute; left: 44%; bottom: clamp(-90px, -6vw, -36px); width: clamp(110px, 14vw, 210px); z-index: 2; pointer-events: none; }
 .s-rhero__leaf { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: contain; }
-.s-first, .s-insider { position: relative; isolation: isolate; }
-.s-first__pool { background: radial-gradient(42% 60% at 78% 50%, rgba(211, 214, 219, 0.12), rgba(0, 0, 0, 0) 70%); }
-.s-insider__pool { background: var(--light-pool-soft); }
-.s-first__in, .s-insider__in { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(24px, 4vw, 64px); align-items: center; }
-.s-first__h { margin: 6px 0 0; font-size: var(--fs-1); line-height: var(--lh-display); color: var(--sun); }
-.s-insider__h { margin: 6px 0 14px; font-size: var(--fs-2); line-height: var(--lh-display); }
-.s-first__form, .s-insider__form { position: relative; padding: clamp(20px, 2.6vw, 32px); }
+.s-rhero__lede { margin: 16px 0 0; }
+/* desktop: the leaf cut sits at 44% of the hero, over the foot of the text column, so the lede (new 2026-12-09)
+   ends 24px short of it: 44vw less the text column's left edge (the 40px gutter; past 1520px, the margin of the
+   1440px wrap: 50vw - 720px) less 24px */
+@media (min-width: 1024px) {
+  .s-rhero__lede { max-width: min(60ch, 44vw - 64px, 696px - 6vw); }
+}
 .s-form { display: grid; gap: 12px; }
 .s-form .demo-form__field { display: grid; gap: 6px; }
 .s-form .demo-form__input { width: 100%; min-height: 48px; }
 .s-form .demo-form__btn { justify-self: start; min-height: 48px; }
 
+/* ---------------- deals: the first-customer and refer-a-friend offers over the night plants, in the look the home
+   page's Rewards pair had (moved here 2026-12-09: CLIENT, both are deals, not rewards) ---------------- */
+.s-offers__ground { filter: saturate(0.9) brightness(0.5) blur(1px); object-position: 50% 60%; }
+.s-offers__veil { background-image: var(--vignette), linear-gradient(180deg, rgba(5, 5, 5, 0.78) 0%, rgba(5, 5, 5, 0.3) 45%, rgba(5, 5, 5, 0.85) 100%); }
+.s-offers__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(16px, 2.6vw, 36px); align-items: stretch; }
+.s-offer { position: relative; display: flex; flex-direction: column; gap: 14px; padding: clamp(24px, 3vw, 44px); }
+.s-offer .kicker { margin-bottom: 0; }
+.s-offer__ico { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background-color: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.12); }
+.s-offer__ico .ico { width: 24px; height: 24px; }
+.s-offer--first .s-offer__ico { color: var(--sun); }
+.s-offer--ref .s-offer__ico { color: var(--rose); }
+.s-offer .s-offer__h { margin: 0; font-size: clamp(2.2rem, 1.2rem + 2.6vw, 3.6rem); line-height: var(--lh-display); }
+.s-offer__form { margin-top: auto; }
+
 /* ---------------- tablet ---------------- */
 @media (max-width: 1023px) {
-  .s-rhero__in, .s-first__in, .s-insider__in, .s-guide__in { grid-template-columns: minmax(0, 1fr); }
+  .s-rhero__in, .s-guide__in { grid-template-columns: minmax(0, 1fr); }
   .s-rhero__cut { left: auto; right: var(--gutter); }
 }
 
@@ -90,7 +104,7 @@
   .s-pill { font-size: clamp(2.8rem, 15vw, 3.6rem); }
   .s-rhero .s-pill { font-size: 1.7rem; }
   .s-after-cut { padding-top: calc(var(--section-y) + 24px); }
-  .s-law__list, .s-more__grid { grid-template-columns: minmax(0, 1fr); }
+  .s-law__list, .s-more__grid, .s-offers__grid { grid-template-columns: minmax(0, 1fr); }
   .s-rhero { padding-bottom: 96px; }
   .s-rhero__cut { right: 12px; bottom: -34px; width: 96px; }
 }
@@ -123,7 +137,13 @@
   .s-rhero { padding-bottom: 80px; }
   .s-rhero__in { gap: 20px; }
   .s-rhero__cut { bottom: -28px; width: 84px; }
-  .s-rhero__form, .s-first__form, .s-insider__form { padding: 18px; }
-  .s-first__in, .s-insider__in { gap: 18px; }
-  .s-insider__h { margin: 6px 0 10px; }
+  .s-rhero__form { padding: 18px; }
+  .s-rhero__lede { margin-top: 12px; }
+
+  /* deals offers: the icon moves into the pane's corner */
+  .s-offers__grid { gap: 12px; }
+  .s-offer { gap: 10px; padding: 20px 18px; }
+  .s-offer__ico { position: absolute; top: 16px; right: 16px; width: 44px; height: 44px; }
+  .s-offer .s-offer__h, .s-offer .kicker { padding-right: 52px; }
+  .s-offer .s-offer__h { font-size: 1.9rem; }
 }

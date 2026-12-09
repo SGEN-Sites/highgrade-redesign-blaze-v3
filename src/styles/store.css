@@ -10,6 +10,13 @@
 .store-facts__row:first-child { border-top: 1px solid var(--glass-border); }
 .store-facts dt { margin: 0; font-family: var(--font-ui); font-size: var(--fs-kicker); font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--bone-3); }
 .store-facts dd { margin: 0; font-family: var(--font-body); font-size: var(--fs-body); color: var(--bone); }
+/* the Google Business Profile's phone as a tap-to-call link (CLIENT, 2026-12-09); alone in its row, so on phones its
+   tap box grows to 44px+ through padding that a negative margin takes back out of the layout (the number stays level
+   with its label); and the profile's name over the footer's Store column */
+.store-facts__tel { color: inherit; text-decoration: underline; text-decoration-color: rgba(255, 255, 255, 0.28); text-underline-offset: 4px; transition: color var(--t-fast); }
+.store-facts__tel:hover { color: var(--sun-hot); text-decoration-color: currentColor; }
+@media (max-width: 759px) { .store-facts__tel { display: inline-block; padding-block: 11px; margin-block: -11px; } }
+.footer__name { font-family: var(--font-ui); font-weight: 600; line-height: 1.4; color: var(--bone); }
 
 .store-steps { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; counter-reset: step; }
 .store-steps__item { display: grid; grid-template-columns: 36px 1fr; column-gap: 14px; row-gap: 2px; align-items: start; counter-increment: step; }

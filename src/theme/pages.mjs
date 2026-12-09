@@ -10,6 +10,7 @@
 import { page, crumbsHtml, icon } from './shell.mjs';
 import { cardHtml, law } from './store.mjs';
 import { esc, escA, attrs, linkAttrs, gimg, photo, stripTags, absUrl, demoForm, slugify } from './util.mjs';
+import { privacyProse } from './privacy.mjs';
 
 // ---------- shared facts (read, never retyped) ----------
 // High Grade is a storefront (owner, 2026-12-07): pick-up is the only way an order is collected, and no page here may
@@ -37,7 +38,8 @@ function brandHref(ctx, name) {
 const dealWords = (d) => [d.big, d.small, d.what].filter(Boolean).join(' ') + (d.brandLine ? ` (${d.brandLine})` : '');
 
 // ---------- head + page ----------
-// newsletter: false for a page whose body carries the same insider sign-up (the footer would show it twice)
+// newsletter: false for a page whose body carries a sign-up of its own, one form a page (the footer's card is the Rewards
+// sign-up; /events/ keeps its Insider band instead)
 function out(ctx, { path, name, description, crumbs, main, mod, jsonld = [], newsletter = true }) {
   const title = `${name} | ${ctx.site.name}`;
   const url = absUrl(ctx, path);
@@ -163,8 +165,8 @@ ${arrow(brandHref(ctx, b.name), 'Shop ' + b.name)}</div>
   }).join('')}</div>`;
   const deals = `<div class="p-deals">
 ${s.deals.map((d, i) => `<a class="p-deal glass glass--sun glass--lift"${linkAttrs(DEALS_PATH)} data-reveal style="--i:${i}"><span class="p-deal__big">${esc(d.big)}</span>${d.small ? `<span class="p-deal__small">${esc(d.small)}</span>` : ''}<span class="p-deal__what">${esc(d.what)}</span>${d.brandLine ? `<span class="chip p-deal__brand">${esc(d.brandLine)}</span>` : ''}</a>`).join('')}
-<a class="p-offer glass glass--sun glass--lift"${linkAttrs('/rewards/#first-customer')} data-reveal style="--i:3">${icon('tag', 'p-offer__ico')}<span class="p-offer__title">${esc(s.firstCustomer.title)}</span><span class="p-offer__sub">${esc(s.firstCustomer.sub)}</span></a>
-<a class="p-offer glass glass--rose glass--lift"${linkAttrs('/rewards/#join')} data-reveal style="--i:4">${icon('gift', 'p-offer__ico')}<span class="p-offer__title">${esc(s.referral.title)}</span><span class="p-offer__sub">Rewards</span></a>
+<a class="p-offer glass glass--sun glass--lift"${linkAttrs(DEALS_PATH + '#first-customer')} data-reveal style="--i:3">${icon('tag', 'p-offer__ico')}<span class="p-offer__title">${esc(s.firstCustomer.title)}</span><span class="p-offer__sub">${esc(s.firstCustomer.sub)}</span></a>
+<a class="p-offer glass glass--rose glass--lift"${linkAttrs(DEALS_PATH + '#refer-a-friend')} data-reveal style="--i:4">${icon('gift', 'p-offer__ico')}<span class="p-offer__title">${esc(s.referral.offer)}</span><span class="p-offer__sub">Refer a friend</span></a>
 </div>`;
   const main = `${h}
 ${band(`<div class="wrap">${secHead('about-glance', 'At a glance', `Pick-up <span class="accent">and the menu</span>`)}</div>${stats}`, { tone: 'sun', mod: 'p-band--glance', label: 'about-glance' })}
@@ -184,7 +186,7 @@ function contact(ctx) {
   const crumbs = [['/', 'Home'], [path, 'Visit us']];
   const h = hero(ctx, {
     crumbs, kick: 'Visit us', title: `Visit <span class="accent">${esc(s.name)}</span>`,
-    lede: 'Pick-up hours, how pick-up works and a message form.',
+    lede: 'Pick-up hours, the address and phone number, how pick-up works and a message form.',
     ctas: [btn(ia.cta.href, ia.cta.label), btn('#contact-form', 'Send a message', 'btn--glass')],
     bg: 'g-palms-night', mod: 'p-hero--contact',
   });
@@ -198,7 +200,8 @@ ${band(`<div class="wrap p-contact p-contact--store">${card}</div>`, { tone: 'li
 ${band(`<div class="wrap p-contact p-contact--form"><div class="p-contact__form glass glass--strong glass--lit" data-reveal><h2 class="display p-form__title" id="contact-message">Send <span class="accent">a message</span></h2>${form}</div></div>`, { mod: 'p-band--contact-form', label: 'contact-message' })}`;
   return out(ctx, {
     path, name: 'Visit us', mod: 'contact', crumbs, main,
-    description: `Visit ${s.name}: ${s.hours.pickup.label.toLowerCase()} ${s.hours.pickup.value}, how pick-up works and a message form.`,
+    // the Google Business Profile's name, address and phone (CLIENT, 2026-12-09), then the pick-up hours
+    description: `Visit ${s.gbp.name}: ${s.contact.address.line}, ${s.contact.phone.display}. ${s.hours.pickup.label} ${s.hours.pickup.value}.`,
   });
 }
 
@@ -216,12 +219,12 @@ function faq(ctx) {
   const groups = [
     { id: 'pickup', title: 'Pick-up', items: [
       { q: 'What are your pick-up hours?', a: `<p>${esc(s.hours.pickup.label)}: ${esc(s.hours.pickup.value)}.</p>${go('/contact/', 'Visit us')}` },
-      { q: 'Where do I pick up my order?', a: `<p>In store at ${esc(s.name)}. Address: ${esc(s.contact.pending)}.</p>${go('/contact/', 'Visit us')}` },
+      { q: 'Where do I pick up my order?', a: `<p>In store at ${esc(s.name)}. Address: ${esc(s.contact.address.line)}.</p>${go('/contact/', 'Visit us')}` },
     ] },
     { id: 'menu', title: 'Menu & offers', items: [
       { q: "What's on the menu?", a: `<p>${list(s.categories.map((c) => a(catPath(c), c.label)))}.</p><p>Brands on the menu: ${list(s.brandsOnMenu.map((b) => a(brandHref(ctx, b.name), b.name)))}.</p>${go('/shop/', 'Browse the menu')}` },
-      { q: 'Is there a first-customer offer?', a: `<p>${esc(ctx.ia.promo.text)}.</p>${go('/rewards/#first-customer', 'First-customer offer')}` },
-      { q: 'Is there a referral offer?', a: `<p>${esc(s.referral.title)}.</p>${go('/rewards/#join', 'Refer a friend')}` },
+      { q: 'Is there a first-customer offer?', a: `<p>${esc(ctx.ia.promo.text)}.</p>${go(DEALS_PATH + '#first-customer', 'First-customer offer')}` },
+      { q: 'Is there a referral offer?', a: `<p>${esc(s.referral.title)}.</p>${go(DEALS_PATH + '#refer-a-friend', 'Refer a friend')}` },
       { q: 'What deals are there?', a: `<p>${list(s.deals.map((d) => esc(dealWords(d))))}.</p>${go(DEALS_PATH, 'See all deals')}` },
       { q: 'How do I get deals and updates?', a: `<p>${esc(s.insider.body)}</p>${go('/events/#insider', s.insider.title)}` },
     ] },
@@ -440,10 +443,13 @@ ${band(`<div class="wrap p-cta glass glass--strong glass--lit" data-reveal><div>
   });
 }
 
-// ---------- legal placeholders ----------
+// ---------- legal pages: the privacy policy (privacy.mjs, CLIENT 2026-12-09); terms and disclaimer are still placeholders ----------
 const LEGAL = [
   { path: '/terms-and-conditions/', name: 'Terms & Conditions', what: 'terms and conditions' },
-  { path: '/privacy-policy/', name: 'Privacy Policy', what: 'privacy policy' },
+  {
+    path: '/privacy-policy/', name: 'Privacy Policy', what: 'privacy policy', prose: privacyProse,
+    description: (s) => `How ${s.gbp.name} handles information on this website: the forms, browser storage and cookies, your choices and your California privacy rights. Effective ${s.privacy.effective}.`,
+  },
   { path: '/disclaimer/', name: 'Disclaimer', what: 'disclaimer' },
 ];
 function legal(ctx, L) {
@@ -455,15 +461,16 @@ function legal(ctx, L) {
     bg: 'g-gold-dust', mod: 'p-hero--legal',
   });
   const others = LEGAL.filter((x) => x.path !== L.path);
+  const body = L.prose ? L.prose(ctx) : `<p>${esc(s.name)}'s ${esc(L.what)} will be published here before launch.</p>
+<p>Questions in the meantime? <a${linkAttrs('/contact/#contact-form')}>Send us a message</a>.</p>`;
   const main = `${h}
 ${band(`<div class="wrap wrap--narrow"><div class="prose p-legal glass glass--strong glass--lit" data-reveal>
-<p>${esc(s.name)}'s ${esc(L.what)} will be published here before launch.</p>
-<p>Questions in the meantime? <a${linkAttrs('/contact/#contact-form')}>Send us a message</a>.</p>
+${body}
 <p class="p-legal__more">${others.map((x) => arrow(x.path, x.name)).join(' ')}</p>
 </div></div>`, { tone: 'lit', mod: 'p-band--legal', clip: pool('p-pool--left') })}`;
   return out(ctx, {
     path: L.path, name: L.name, mod: 'legal', crumbs, main,
-    description: `${s.name}'s ${L.what} will be published here before launch.`,
+    description: L.description ? L.description(s) : `${s.name}'s ${L.what} will be published here before launch.`,
   });
 }
 

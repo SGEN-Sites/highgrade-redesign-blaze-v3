@@ -34,7 +34,7 @@
   "footer": {
     "columns": [
       { "title": "Shop", "links": [["/shop/flower/", "Flower"], ["/shop/pre-rolls/", "Pre-rolls"], ["/shop/vapes/", "Vapes"], ["/shop/concentrates/", "Concentrates"], ["/shop/medical/", "Medical"], ["/deals/", "Deals"], ["/shop/", "All products"]] },
-      { "title": "About", "links": [["/about-us/", "About"], ["/events/", "Events"], ["/careers/", "Careers"], ["/careers/#application", "Application"], ["/rewards/", "Refer a friend (get $20)"]] },
+      { "title": "About", "links": [["/about-us/", "About"], ["/events/", "Events"], ["/careers/", "Careers"], ["/careers/#application", "Application"], ["/deals/#refer-a-friend", "Refer a friend (get $20)"]] },
       { "title": "Help", "links": [["/faq/", "FAQ"], ["/contact/", "Visit us"], ["/blog/", "Blog"], ["/getting-a-medical-card/", "Getting a Medical Card"], ["/cannabis-laws-by-state/", "State Laws"], ["/rewards/#join", "My account"], ["/site-map/", "Site map"], ["/disclaimer/", "Disclaimer"]] },
       { "title": "Store", "contact": true }
     ],

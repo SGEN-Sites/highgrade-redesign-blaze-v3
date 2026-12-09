@@ -1,7 +1,7 @@
 // store.mjs - the store's facts as page parts (pick-up status, facts, steps, storefront photo, store card, store panel).
 // Every word comes from ctx.site / ctx.ia; the status words are built from the parsed hours, never typed in. A fact that
-// keeps these parts honest (the pending text, the storefront note and alt, the photo ID law) stops the build when it is
-// missing, as the hours do, instead of rendering an empty spot.
+// keeps these parts honest (the profile's address and phone, the storefront note and alt, the photo ID law) stops the
+// build when it is missing, as the hours do, instead of rendering an empty spot.
 // Imports util.mjs, shell.mjs (icon) only; pages.mjs and home.mjs import this file.
 import { esc, escA, photo, linkAttrs } from './util.mjs';
 import { icon } from './shell.mjs';
@@ -48,9 +48,14 @@ export function statusHtml(ctx, { cls = '', tag = 'p' } = {}) {
 
 export function factsHtml(ctx, { cls = '' } = {}) {
   const k = pickup(ctx);
-  const tbc = esc(need((ctx.site.contact || {}).pending, 'site.contact.pending', 'every address and phone spot reads it until the store confirms them'));
+  // the Google Business Profile's address and phone (CLIENT, 2026-12-09), the phone as a tap-to-call link
+  const c = ctx.site.contact || {};
+  const why = "every store-facts list shows the profile's address and phone";
+  const address = esc(need((c.address || {}).line, 'site.contact.address.line', why));
+  const ph = c.phone || {};
+  const phone = `<a class="store-facts__tel"${linkAttrs('tel:' + need(ph.tel, 'site.contact.phone.tel', why).trim())}>${esc(need(ph.display, 'site.contact.phone.display', why))}</a>`;
   const row = (t, d) => `<div class="store-facts__row"><dt>${esc(t)}</dt><dd>${d}</dd></div>`;
-  return `<dl class="store-facts${cls ? ' ' + escA(cls) : ''}">${row(k.label + ' hours', esc(k.value))}${row('Address', tbc)}${row('Phone', tbc)}</dl>`;
+  return `<dl class="store-facts${cls ? ' ' + escA(cls) : ''}">${row(k.label + ' hours', esc(k.value))}${row('Address', address)}${row('Phone', phone)}</dl>`;
 }
 
 export function stepsHtml(ctx, { cls = '' } = {}) {

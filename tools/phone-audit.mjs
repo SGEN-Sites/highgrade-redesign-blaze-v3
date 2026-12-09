@@ -117,7 +117,8 @@ try {
     const pg = await b.newPage({ width: w, height: HEIGHT[w] || 800, mobile: true });
     await pg.send('Emulation.setDeviceMetricsOverride', { width: w, height: HEIGHT[w] || 800, deviceScaleFactor: 3, mobile: true });
     await pg.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
-    await pg.send('Page.addScriptToEvaluateOnNewDocument', { source: "try{localStorage.setItem('highgrade-age-ok','1')}catch(e){}" });
+    // past the 21+ gate, and a cookie choice made, so the cookie bar stays out of the layout audit
+    await pg.send('Page.addScriptToEvaluateOnNewDocument', { source: "try{localStorage.setItem('highgrade-age-ok','1');localStorage.setItem('highgrade-blaze-v3-cookie-consent','all')}catch(e){}" });
     await pg.send('Network.setCacheDisabled', { cacheDisabled: true });
     // control first: the instrument must see a planted overflow
     await pg.goto(BASE + CONTROL_PATH, { settle: 200 });

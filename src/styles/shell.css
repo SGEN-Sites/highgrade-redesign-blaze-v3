@@ -535,7 +535,7 @@ body.header-over .site-header:not(.is-scrolled):not(.has-open-mega)::before { ba
   transition: color var(--t-fast), background-size var(--t-med) var(--ease-out);
 }
 .footer__links a:hover { color: var(--sun-hot); background-size: 100% 1px; }
-/* the Store column: the live pick-up status, the store's facts (address and phone read "To be confirmed"), Visit us */
+/* the Store column: the profile's name, the live pick-up status, the store's facts (the profile's address and phone), Visit us */
 .footer__col--store { display: grid; align-content: start; justify-items: start; gap: 16px; min-width: 0; }
 .footer__col--store > * { margin: 0; }
 .footer__facts { justify-self: stretch; max-width: 34rem; }
@@ -593,6 +593,53 @@ body.header-over .site-header:not(.is-scrolled):not(.has-open-mega)::before { ba
 /* phones: the mask from the 1080 px WebP (11 KB) instead of the 2182 px PNG (33 KB) */
 @media (max-width: 480px) {
   .footer__mark-word { -webkit-mask-image: url("/assets/brand/highgrade-wordmark-1080.webp"); mask-image: url("/assets/brand/highgrade-wordmark-1080.webp"); }
+}
+
+/* ======================================================================== cookie bar (site.js [data-cookie-bar]) */
+/* fixed to the foot of the viewport: above the header (50) and the mega menus (60), below the drawer's scrim (70),
+   the drawer (80), the toast (90) and the 21+ gate (100); a near-opaque smoked card. Phones: stacked, full-width
+   buttons; from 1024px the copy and the buttons share a row. The buttons are always the same width. */
+.cookie-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: var(--z-cookie);
+  padding: 0 var(--gutter) max(16px, env(safe-area-inset-bottom));
+  pointer-events: none;
+}
+.cookie-bar__card {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 16px clamp(20px, 3vw, 40px);
+  width: min(100%, 1080px);
+  margin-inline: auto;
+  padding: 18px 20px 18px clamp(20px, 2.4vw, 28px);
+  box-shadow: var(--glass-hi), var(--shadow-3);
+}
+/* the page scrolls under the bar, so its fill stays near-opaque everywhere (mobile.css sets phone glass to 0.92) */
+.cookie-bar .cookie-bar__card { background-color: rgba(10, 10, 10, 0.97); }
+/* while the bar is up (site.js: html.cookie-bar-open, --cookie-bar-h = its height), nothing that takes focus hides behind
+   it (WCAG 2.2 SC 2.4.11): the browser scrolls focus clear of its height, the page ends that much lower so its last
+   links can scroll clear too, and the phone menu's sticky Sort/Filter bar and add-to-cart row ride above it (menu.css) */
+html.cookie-bar-open { scroll-padding-bottom: calc(var(--cookie-bar-h, 0px) + 8px); }
+html.cookie-bar-open body { padding-bottom: var(--cookie-bar-h, 0px); }
+.cookie-bar__copy { flex: 1 1 auto; min-width: 0; }
+.kicker.cookie-bar__h { margin: 0 0 6px; }
+.cookie-bar__text { margin: 0; max-width: 72ch; color: var(--bone-2); font-size: var(--fs-small); line-height: 1.55; }
+.cookie-bar__text a { color: var(--bone); text-decoration: underline; text-underline-offset: 3px; }
+.cookie-bar__text a:hover { color: var(--sun-hot); }
+.cookie-bar__actions { flex: 0 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.cookie-bar__actions .btn { width: 100%; }
+@media (max-width: 1023.98px) {
+  .cookie-bar__card { flex-direction: column; align-items: stretch; gap: 14px; }
+  .cookie-bar__actions { align-self: flex-start; }
+}
+@media (max-width: 767.98px) {
+  .cookie-bar { padding: 0 10px max(10px, env(safe-area-inset-bottom)); }
+  .cookie-bar__card { padding: 16px; }
+  .cookie-bar__actions { align-self: stretch; grid-template-columns: minmax(0, 1fr); gap: 10px; }
 }
 
 /* ======================================================================== 21+ gate */

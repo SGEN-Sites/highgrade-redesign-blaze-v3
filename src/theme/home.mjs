@@ -1,13 +1,13 @@
 // home.mjs - the home page "/" (V3, shop-first; NOIR PLATINUM). Sections, in order: h-hero (the storefront at night
 // behind the tagline and two buttons, with a row of the featured products and a deal at its foot), h-cats, h-deals,
-// h-menu (the menu's own product cards in tabs), h-brands, h-rewards, h-visit (the store card) and h-guides. Every fact is read from ctx.site (site.json), ctx.menu (menu.json, through
+// h-menu (the menu's own product cards in tabs), h-brands, h-visit (the store card) and h-guides. Every fact is read from ctx.site (site.json), ctx.menu (menu.json, through
 // menuOf) or ctx.ia (ia.json), never retyped; new words are neutral glue only (section labels, button labels).
 // No inline JS: menu.js gives the menu its tabs ([data-tabs]) and the add buttons their cart; without scripts every
 // product, price and link is still on the page. Nothing here moves by itself but the section heads, which reveal as
 // they scroll into view (never a link, a button or a card).
 import { page, icon, CAT_ART } from './shell.mjs';
 import { esc, escA, linkAttrs, gimg, photo, absUrl, hasGenerated, imgUrl } from './util.mjs';
-import { menuOf, row, pimg, priceHtml, dealHref, catPath, SHOP, DEALS, REWARDS, SAMPLE_NOTE } from './menu.mjs';
+import { menuOf, row, pimg, priceHtml, dealHref, catPath, SHOP, DEALS, SAMPLE_NOTE } from './menu.mjs';
 import { cardHtml } from './store.mjs';
 
 const must = (v, what) => { if (v == null || v === '' || (Array.isArray(v) && !v.length)) throw new Error('home: missing content: ' + what); return v; };
@@ -21,13 +21,6 @@ function iaLinkList(ia) {
     for (const g of n.mega || []) for (const l of g.links || []) out.push(l);
   }
   return out;
-}
-
-// wrap the last word of a plain string in .accent (text unchanged)
-function accentLast(s, cls = 'accent') {
-  const t = String(s).trim();
-  const i = t.lastIndexOf(' ');
-  return i === -1 ? `<span class="${cls}">${esc(t)}</span>` : `${esc(t.slice(0, i))} <span class="${cls}">${esc(t.slice(i + 1))}</span>`;
 }
 
 // a section's kicker and heading; `aside` (a link) sits on the right of it, or under it when there is no room. The head
@@ -56,23 +49,24 @@ export async function render(ctx) {
   const m = menuOf(ctx);
   const links = iaLinkList(ia);
   const iaLabel = (h) => (links.find(([u]) => u === h) || [])[1];
-  // a top-level nav label ("Rewards"), not the first mega link that shares its href ("Refer a friend")
-  const navLabel = (h) => ((ia.nav || []).find((n) => n.href === h) || {}).label;
 
   const tag = must(site.tagline && site.tagline.lines, 'tagline lines');
   if (tag.length !== 3) throw new Error('home: tagline must have 3 lines');
   const pick = must(site.hours && site.hours.pickup, 'pick-up hours');
   const cats = must(site.categories, 'categories');
   const deals = must(site.deals, 'deals');
-  const fc = must(site.firstCustomer, 'firstCustomer');
-  const ref = must(site.referral, 'referral');
   const cta = must(ia.cta, 'ia.cta');
   const promo = must(ia.promo, 'ia.promo');
 
   // ---------- 1. hero (layout C, "shop-first": the owner's pick of three rendered layouts, 2026-12-08): the storefront
-  // at night under V2's scrim and key-light pool; the tagline and two equal buttons on the left under the lit sign; at
+  // at night under V2's scrim and key-light pool; the H1 and two equal buttons on the left under the lit sign; at
   // its foot one row of three cards, the two featured products and one deal (no arrows or dots: all three in view on
   // desktop, a sideways row on tablets and phones) ------
+  // CLIENT, 2026-12-09 (V2's revision, applied to V3): the H1 is the Google Business Profile's name, in three lines;
+  // the tagline is the kicker above it
+  const gbp = must(site.gbp, 'gbp');
+  const h1Lines = must(gbp.h1Lines, 'gbp.h1Lines');
+  if (h1Lines.length !== 3 || h1Lines.join(' ') !== gbp.name) throw new Error('home: gbp.h1Lines must be gbp.name in 3 lines');
   // the backdrop is the storefront placeholder graded to night (site.storefront.night, tools/night-storefront.py, no
   // AI). It is still the placeholder, so its note is in the hero as plain text (the owner: never shown without its
   // note); the picture itself is decorative, inside the aria-hidden clip. Missing file or note: the build stops.
@@ -123,8 +117,8 @@ ${cards.join('\n')}
 <div class="band__clip h-hero__clip" aria-hidden="true">${heroBg}<span class="h-hero__scrim"></span><span class="pool h-hero__pool"></span></div>
 <div class="wrap wrap--wide h-hero__inner">
 <div class="h-hero__copy">
-<p class="kicker h-hero__kicker">Cannabis dispensary</p>
-<h1 id="h-hero-h1" class="display h-hero__h1"><span class="h-hero__l1">${esc(tag[0])}</span> <span class="h-hero__l2">${esc(tag[1])}</span> <span class="h-hero__l3 accent">${esc(tag[2])}</span></h1>
+<p class="kicker h-hero__kicker">${tag.map((t, i) => `<span>${esc(t)}${i < tag.length - 1 ? '<span class="h-hero__dot"> ·</span>' : ''}</span>`).join(' ')}</p>
+<h1 id="h-hero-h1" class="display h-hero__h1"><span class="h-hero__l1">${esc(h1Lines[0])}</span> <span class="h-hero__l2">${esc(h1Lines[1])}</span> <span class="h-hero__l3 accent">${esc(h1Lines[2])}</span></h1>
 <div class="h-hero__ctas"><a class="btn btn--sun"${linkAttrs(cta.href)}>${esc(cta.label)}</a><a class="btn btn--glass"${linkAttrs(promo.href)}>${esc(promo.cta)}</a></div>
 </div>
 ${featHtml}
@@ -184,19 +178,9 @@ ${head('Brands', 'Brands on the <span class="accent">menu</span>', 'h-brands-h')
 </div>
 </section>`;
 
-  // ---------- 6. rewards over V2's night plants: two flush panes, each with one button to its part of the rewards page
-  // (the forms live there, not here) ----------
-  const firstTitle = `${accentLast(fc.title.replace(/ off$/i, ''))} ${esc((fc.title.match(/ off$/i) || [''])[0].trim())}`.trim();
-  const rewardsHtml = `<section class="h-rewards band band--rose" aria-labelledby="h-rewards-h">
-<div class="band__clip" aria-hidden="true">${photo(ctx, 'plants-night.webp', { alt: '', cls: 'band__bg h-rewards__ground', sizes: '100vw' })}<span class="band__veil h-rewards__veil"></span></div>
-<div class="wrap wrap--wide">
-${head('Offers', `<span class="accent--rose">${esc(navLabel(REWARDS) || 'Rewards')}</span>`, 'h-rewards-h')}
-<ul class="h-rewards__list" role="list">
-<li class="h-reward h-reward--ref"><span class="h-reward__ico" aria-hidden="true">${icon('gift')}</span><h3 class="display h-reward__h">${must(ref.titleLines, 'referral title lines').map((l) => `<span class="h-reward__line">${esc(l)}</span>`).join(' ')}</h3><a class="btn btn--sun h-reward__btn"${linkAttrs(REWARDS + '#join')}>${esc(must(ref.button, 'referral button'))}</a></li>
-<li class="h-reward h-reward--first"><span class="h-reward__ico" aria-hidden="true">${icon('user')}</span><p class="kicker">${esc(fc.sub)}</p><h3 class="display h-reward__h">${firstTitle}</h3><a class="btn btn--sun h-reward__btn"${linkAttrs(REWARDS + '#first-customer')}>Get the offer</a></li>
-</ul>
-</div>
-</section>`;
+  // 6 (the Rewards pair: refer a friend + first customer 25% off) moved to /deals/ as its "More offers" band at the
+  // client's request, 2026-12-09: both are deals, not rewards. Rewards is the sign-up in the footer's card (shell.mjs
+  // newsHtml), the page's bottom form. Sections keep their numbers, here and in home.css.
 
   // ---------- 7. visit: the store card (store.mjs): storefront photo with its note, status, facts, steps, two buttons ----------
   const visitHtml = `<section class="h-visit band band--void" aria-labelledby="h-visit-h">
@@ -226,7 +210,7 @@ ${head(iaLabel('/blog/') || 'Blog', 'Guides', 'h-guides-h', `<a class="link-arro
 </div>
 </section>`;
 
-  const main = [heroHtml, catsHtml, dealsHtml, menuHtml, brandsHtml, rewardsHtml, visitHtml, guidesHtml].join('\n');
+  const main = [heroHtml, catsHtml, dealsHtml, menuHtml, brandsHtml, visitHtml, guidesHtml].join('\n');
 
   const title = `${site.name} | ${tag[0]}: ${tag[1]}, ${tag[2]}`;
   const description = `${site.name}, ${tag[0].toLowerCase()}: ${tag[1].toLowerCase()} and ${tag[2].toLowerCase()}. ${pick.label} ${pick.value}. ${cats.map((c) => c.label).join(', ')}.`;

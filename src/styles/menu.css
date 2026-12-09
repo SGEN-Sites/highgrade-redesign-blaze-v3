@@ -467,6 +467,7 @@ html.m-filtering .m-cat[aria-current] { border-color: rgba(255, 255, 255, 0.1); 
   .band.m-main { padding-block: 14px 96px; }
   .m-bar { position: sticky; top: calc(100vh - 72px); top: calc(100dvh - 72px); z-index: 20; justify-content: center; gap: 8px; height: 54px; margin-bottom: -54px; pointer-events: none; }
   .m-bar > * { pointer-events: auto; }
+  html.cookie-bar-open .m-bar { top: calc(100vh - 72px - var(--cookie-bar-h, 0px)); top: calc(100dvh - 72px - var(--cookie-bar-h, 0px)); } /* above the cookie bar (shell.css) */
   .m-sort { width: 208px; }
   .m-sort__s { padding: 0 38px 0 18px; }
   .m-sort .ico { right: 15px; }
@@ -518,6 +519,7 @@ html.m-filtering .m-cat[aria-current] { border-color: rgba(255, 255, 255, 0.1); 
   .m-buy__price { margin-top: 18px; font-family: var(--font-ui); }
   .m-buy__deal { font-family: var(--font-ui); }
   .m-buy__row { position: sticky; bottom: 0; z-index: 20; margin: 14px calc(-1 * var(--gutter)) 0; padding: 12px var(--gutter) max(12px, env(safe-area-inset-bottom)); background: linear-gradient(0deg, var(--ink-1) 76%, rgba(5, 5, 5, 0)); }
+  html.cookie-bar-open .m-buy__row { bottom: var(--cookie-bar-h, 0px); } /* above the cookie bar (shell.css) */
   .m-buy__add { padding: 0 16px; }
   .m-buy__sum { margin-top: 4px; font-family: var(--font-ui); }
 

@@ -128,7 +128,15 @@
     if (root.classList.contains('nav-open')) { setDrawer(false); if (toggle) toggle.focus(); }
   });
 
-  /* ---------------- 21+ gate (D7): localStorage highgrade-age-ok = 1 ---------------- */
+  /* a document event with a detail value */
+  var fire = function (name, detail) {
+    var ev;
+    try { ev = new CustomEvent(name, { detail: detail }); }
+    catch (err) { ev = doc.createEvent('CustomEvent'); ev.initCustomEvent(name, false, false, detail); }
+    doc.dispatchEvent(ev);
+  };
+
+  /* ---------------- 21+ gate (D7): localStorage highgrade-age-ok = 1; "Yes" fires document "hg-age-ok" ---------------- */
   var gate = $('[data-age-gate]');
   var KEY = (gate && gate.getAttribute('data-age-key')) || 'highgrade-age-ok';
   var ok = false;
@@ -146,6 +154,7 @@
       gate.hidden = true;
       root.classList.remove('gate-open');
       if (lastFocus && lastFocus.focus) lastFocus.focus();
+      fire('hg-age-ok');
     });
     if (no) no.addEventListener('click', function () { if (msg) msg.hidden = false; });
     gate.addEventListener('keydown', function (e) {
@@ -156,6 +165,52 @@
       if (e.shiftKey && doc.activeElement === a) { e.preventDefault(); z.focus(); }
       else if (!e.shiftKey && doc.activeElement === z) { e.preventDefault(); a.focus(); }
     });
+  }
+
+  /* ---------------- cookie bar: localStorage highgrade-blaze-v3-cookie-consent = all | essential ----------------
+     A stored choice is applied as <html data-consent="..."> and a document "hg-consent" event (detail = the choice),
+     for anything that may load only with consent. No choice yet: the bar shows, after the gate's "Yes" while the gate
+     is open. [data-cookie-open] (the footer's "Cookie settings") shows it again with focus on Accept; a choice hides
+     it and returns focus to that opener. Storage blocked: the choice holds for this page only.
+     While the bar is up, <html class="cookie-bar-open"> and --cookie-bar-h (its height) keep focus and the page's last
+     links clear of it (shell.css, menu.css): WCAG 2.2 SC 2.4.11, focus not hidden behind author content. */
+  var bar = $('[data-cookie-bar]');
+  var CKEY = (bar && bar.getAttribute('data-cookie-key')) || 'highgrade-blaze-v3-cookie-consent';
+  var consent = null;
+  try { consent = window.localStorage.getItem(CKEY); } catch (err) { consent = null; }
+  if (consent !== 'all' && consent !== 'essential') consent = null;
+  var applyConsent = function (v) { root.setAttribute('data-consent', v); fire('hg-consent', v); };
+  if (consent) applyConsent(consent);
+  if (bar) {
+    var barOpener = null;
+    var cookieAccept = $('[data-cookie-accept]', bar);
+    var cookieEssential = $('[data-cookie-essential]', bar);
+    var barSpace = function () { if (!bar.hidden) root.style.setProperty('--cookie-bar-h', bar.offsetHeight + 'px'); };
+    var showBar = function (from) { barOpener = from || null; bar.hidden = false; root.classList.add('cookie-bar-open'); barSpace(); };
+    // the bar's height follows its text (width, rotation, font loading)
+    if (window.ResizeObserver) new window.ResizeObserver(barSpace).observe(bar);
+    else window.addEventListener('resize', barSpace);
+    var choose = function (v) {
+      try { window.localStorage.setItem(CKEY, v); } catch (err) { /* storage blocked: the choice holds for this page */ }
+      applyConsent(v);
+      bar.hidden = true;
+      root.classList.remove('cookie-bar-open');
+      if (barOpener && barOpener.focus) barOpener.focus();
+      barOpener = null;
+    };
+    if (cookieAccept) cookieAccept.addEventListener('click', function () { choose('all'); });
+    if (cookieEssential) cookieEssential.addEventListener('click', function () { choose('essential'); });
+    $$('[data-cookie-open]').forEach(function (a) {
+      a.addEventListener('click', function (e) {
+        e.preventDefault();
+        showBar(a);
+        if (cookieAccept) cookieAccept.focus();
+      });
+    });
+    if (!consent) {
+      if (gate && !gate.hidden) doc.addEventListener('hg-age-ok', function () { showBar(null); });
+      else showBar(null);
+    }
   }
 
   /* ---------------- reveals (+ fail-safe) ---------------- */

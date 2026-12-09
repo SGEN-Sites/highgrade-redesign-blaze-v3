@@ -13,8 +13,8 @@
 //     preload    [{ href, as, type, media, imagesrcset, imagesizes, fetchpriority }] -> <link rel="preload">
 //     newsletter false leaves out the footer's sign-up card (a page that carries the same sign-up in its own body)
 // Every word in the chrome comes from ctx.site / ctx.ia (the brand's own) except neutral glue (Menu, Close menu, the
-// gate's question and buttons, the "Insider" kicker). No licence number and no street address is ever rendered: the
-// store's facts come from store.mjs, where the address and phone read site.contact.pending.
+// gate's question and buttons, the cookie bar's words). No licence number is ever rendered; the store's facts, with the
+// Google Business Profile's address and phone (CLIENT, 2026-12-09), come from store.mjs.
 // store.mjs imports icon() from this file and this file imports store.mjs: neither calls the other at module top level,
 // so the cycle is safe in either load order. Keep it that way.
 import { esc, escA, attrs, href, linkAttrs, gimg, demoForm, slugify } from './util.mjs';
@@ -199,20 +199,21 @@ ${navHtml(ctx, path)}
 <div class="nav-scrim" data-nav-scrim hidden></div>`;
 }
 
-// ---------- footer: the sign-up card (site.insider, unless the page carries the same sign-up itself), the brand row, the
+// ---------- footer: the sign-up card (site.rewardsSignup, unless the page carries a sign-up itself), the brand row, the
 // columns (ia.footer.columns: link lists, and the Store column with the store's facts), legal, the wordmark ----------
-// the last word of a plain string in .accent (a colour, not a text effect); the text itself is unchanged
-const accentLast = (str) => {
-  const t = String(str).trim();
-  const i = t.lastIndexOf(' ');
-  return i === -1 ? `<span class="accent">${esc(t)}</span>` : `${esc(t.slice(0, i))} <span class="accent">${esc(t.slice(i + 1))}</span>`;
-};
-
+// CLIENT, 2026-12-09: rewards is a sign-up form, and the page's bottom form (this card) is that sign-up. Its heading is
+// the title in its lines, each line kept whole (no break inside "High Grade"), the last line in .accent (a colour, not a
+// text effect); the text itself is unchanged
 function newsHtml(ctx) {
-  const ins = ctx.site.insider;
-  return `<section class="footer__news glass glass--strong glass--lit" aria-labelledby="footer-insider-h">
-<div class="footer__news-copy"><p class="kicker">Insider</p><h2 class="display footer__news-h" id="footer-insider-h">${accentLast(ins.title)}</h2><p class="footer__news-p">${esc(ins.body)}</p></div>
-${demoForm({ id: 'footer-insider-form', fields: ins.fields, button: ins.button, cls: 'footer__news-form' })}
+  const rs = ctx.site.rewardsSignup;
+  if (!rs || !rs.kicker || !rs.title || !rs.body || !(rs.fields || []).length || !rs.button) throw new Error('shell: site.json rewardsSignup needs kicker, title, body, fields and button');
+  const lines = rs.titleLines || [];
+  if (lines.join(' ') !== rs.title) throw new Error('shell: site.json rewardsSignup.titleLines must be its title in lines');
+  const whole = (l) => esc(l).replace(/ /g, ' ');
+  const h2 = lines.map((l, i) => (i === lines.length - 1 ? `<span class="accent">${whole(l)}</span>` : whole(l))).join(' ');
+  return `<section class="footer__news glass glass--strong glass--lit" aria-labelledby="footer-rewards-h">
+<div class="footer__news-copy"><p class="kicker">${esc(rs.kicker)}</p><h2 class="display footer__news-h" id="footer-rewards-h">${h2}</h2><p class="footer__news-p">${esc(rs.body)}</p></div>
+${demoForm({ id: 'footer-join-form', fields: rs.fields, button: rs.button, cls: 'footer__news-form' })}
 </section>`;
 }
 
@@ -224,7 +225,9 @@ function footerHtml(ctx, { newsletter = true } = {}) {
   const col = (c) => {
     if (c.links) return `<div class="footer__col footer__col--${escA(slugify(c.title))}"><h2 class="footer__h">${esc(c.title)}</h2>${linkList(c.links)}</div>`;
     if (c.contact) {
+      // the Google Business Profile's name over the status and the facts (its address and phone) (CLIENT, 2026-12-09)
       return `<div class="footer__col footer__col--store"><h2 class="footer__h">${esc(c.title)}</h2>
+<p class="footer__name">${esc(s.gbp.name)}</p>
 ${statusHtml(ctx, { cls: 'footer__status' })}
 ${factsHtml(ctx, { cls: 'footer__facts' })}
 <a class="link-arrow footer__visit"${linkAttrs(visit.href)}>${esc(visit.label)}</a></div>`;
@@ -250,7 +253,7 @@ ${f.columns.map(col).join('\n')}
 </div>
 <div class="footer__legal">
 <p class="footer__copy">&copy; 2026 ${esc(s.name)}. All Rights Reserved.</p>
-<ul class="footer__legal-links">${f.legal.map(([u, l]) => `<li><a${linkAttrs(u)}>${esc(l)}</a></li>`).join('')}</ul>
+<ul class="footer__legal-links">${f.legal.map(([u, l]) => `<li><a${linkAttrs(u)}>${esc(l)}</a></li>`).join('')}<li><a${linkAttrs('/privacy-policy/#cookies', { 'data-cookie-open': true })}>Cookie settings</a></li></ul>
 </div>
 </div>
 <div class="footer__mark" aria-hidden="true"><span class="footer__mark-word"></span></div>
@@ -269,6 +272,24 @@ ${logoImg('', 'age-gate__logo', '220px')}
 <p class="age-gate__no" data-age-msg hidden role="status">Sorry, this site is for adults 21 and older.</p>
 </div>
 </div>`;
+}
+
+// ---------- cookie bar, on every page (CLIENT, 2026-12-09). It ships hidden: site.js shows it until a choice is
+// stored (after the 21+ gate's "Yes" while the gate is open), applies the choice as <html data-consent> and a
+// document "hg-consent" event, and reopens it from the footer's "Cookie settings". The site loads no analytics today;
+// the choice is kept for when it does. ----------
+function cookieBarHtml(ctx) {
+  const key = ctx.site.cookieKey;
+  if (!key) throw new Error('shell: site.json cookieKey is missing');
+  return `<section class="cookie-bar" data-cookie-bar data-cookie-key="${escA(key)}" aria-labelledby="cookie-bar-h" hidden>
+<div class="cookie-bar__card glass glass--lit">
+<div class="cookie-bar__copy">
+<h2 class="kicker cookie-bar__h" id="cookie-bar-h">Cookies</h2>
+<p class="cookie-bar__text">This site keeps a few essential items in your browser, like your age check and your cart. With your consent, we may also use analytics cookies to improve the site. <a${linkAttrs('/privacy-policy/#cookies')}>Privacy Policy</a></p>
+</div>
+<div class="cookie-bar__actions"><button class="btn btn--sun" type="button" data-cookie-accept>Accept</button><button class="btn btn--ghost" type="button" data-cookie-essential>Essential only</button></div>
+</div>
+</section>`;
 }
 
 // ---------- cart (a panel from the right), the store (store.mjs panelHtml, opened from the store bar's chip; without JS
@@ -337,6 +358,7 @@ ${ld}
 </head>
 <body${attrs({ class: bodyClass })}>
 <a class="skip" href="#main">Skip to main content</a>
+${cookieBarHtml(ctx)}
 <div class="site">
 ${promoHtml(ctx)}
 ${storeBarHtml(ctx)}

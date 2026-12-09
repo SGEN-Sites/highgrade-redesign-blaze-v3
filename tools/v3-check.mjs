@@ -29,10 +29,17 @@ const ia = content('ia.json');
 const menu = content('menu.json');
 const ORIGIN = 'https://sgen-sites.github.io/highgrade-redesign-blaze-v3';
 const TZ = 'America/Los_Angeles';
-const TBC = 'To be confirmed';
+const TBC = 'To be confirmed'; // V3's address and phone placeholder until 2026-12-09: no page may show it any more
+// the Google Business Profile's name, address and phone (CLIENT, 2026-12-09), written here as the client gave them
+const GBP_NAME = 'High Grade Weed Dispensary Brentwood';
+const ADDRESS = '12071 Wilshire Blvd, Los Angeles, CA 90025';
+const PHONE = '(310) 866-3641';
+const TEL = 'tel:+13108663641';
+
 const HOURS = 'Pick-up 8 AM - 10 PM';
 const NOTE = "Placeholder image, to be replaced with the store's own photo";
-const HOME_ORDER = ['h-hero', 'h-cats', 'h-deals', 'h-menu', 'h-brands', 'h-rewards', 'h-visit', 'h-guides'];
+// CLIENT, 2026-12-09: the Rewards pair (h-rewards) left the home page; its two offers are deals, on /deals/
+const HOME_ORDER = ['h-hero', 'h-cats', 'h-deals', 'h-menu', 'h-brands', 'h-visit', 'h-guides'];
 const NAV = ['Shop', 'Deals', 'Rewards', 'Events', 'Learn', 'Visit us'];
 const FOOTER = ['Shop', 'About', 'Help', 'Store'];
 const CATS = site.categories.map((c) => c.slug);
@@ -129,8 +136,9 @@ await group('unit', async () => {
 
   const f = S.factsHtml(ctx);
   const f0 = tagsOf(f)[0];
-  check('facts-tbc', { dl: f0.name === 'dl' && classes(f0).includes('store-facts'), labels: ['Pick-up hours', 'Address', 'Phone'].every((x) => textOf(f).includes(x)), tbc: count(textOf(f), TBC), hours: textOf(f).includes('8 AM - 10 PM'), mockup: /3200|Susan|Santa Ana|modesto/i.test(f) },
-    { dl: true, labels: true, tbc: 2, hours: true, mockup: false });
+  // the profile's address and phone (a tap-to-call link) in the facts list; the placeholder is gone (CLIENT, 2026-12-09)
+  check('facts-profile', { dl: f0.name === 'dl' && classes(f0).includes('store-facts'), labels: ['Pick-up hours', 'Address', 'Phone'].every((x) => textOf(f).includes(x)), tbc: count(textOf(f), TBC), address: textOf(f).includes(ADDRESS), phone: textOf(f).includes(PHONE), tel: hrefs(f).filter((x) => x === TEL).length, hours: textOf(f).includes('8 AM - 10 PM'), mockup: /3200|Susan|Santa Ana|modesto/i.test(f) },
+    { dl: true, labels: true, tbc: 0, address: true, phone: true, tel: 1, hours: true, mockup: false });
 
   const o = S.stepsHtml(ctx);
   const o0 = tagsOf(o)[0];
@@ -140,13 +148,15 @@ await group('unit', async () => {
   // the facts that keep the store parts honest stop the build when they go missing, as the hours do; the photo ID step
   // finds its law by its words, so a reordered list cannot make it quote another law
   const withSite = (o2) => ({ ...ctx, site: { ...ctx.site, ...o2 } });
-  check('store-facts-required: no pending text, storefront note or alt renders; the photo ID law is found by its words', {
-    pending: throws(() => S.factsHtml(withSite({ contact: { ...ctx.site.contact, pending: '' } }))),
+  check('store-facts-required: no address, phone, storefront note or alt renders; the photo ID law is found by its words', {
+    address: throws(() => S.factsHtml(withSite({ contact: { ...ctx.site.contact, address: { ...ctx.site.contact.address, line: '' } } }))),
+    phone: throws(() => S.factsHtml(withSite({ contact: { ...ctx.site.contact, phone: null } }))),
+    tel: throws(() => S.factsHtml(withSite({ contact: { ...ctx.site.contact, phone: { ...ctx.site.contact.phone, tel: ' ' } } }))),
     note: throws(() => S.photoHtml(withSite({ storefront: { ...ctx.site.storefront, note: undefined } }))),
     alt: throws(() => S.photoHtml(withSite({ storefront: { ...ctx.site.storefront, alt: ' ' } }))),
     reordered: textOf(S.stepsHtml(withSite({ caLaw: { ...ctx.site.caLaw, facts: [...ctx.site.caLaw.facts].reverse() } }))).includes(photoId.text),
     gone: throws(() => S.stepsHtml(withSite({ caLaw: { ...ctx.site.caLaw, facts: ctx.site.caLaw.facts.filter((x) => x.text !== photoId.text), mmic: ctx.site.caLaw.mmic.filter((x) => x.text !== photoId.text) } }))),
-  }, { pending: true, note: true, alt: true, reordered: true, gone: true });
+  }, { address: true, phone: true, tel: true, note: true, alt: true, reordered: true, gone: true });
   // the home hero's backdrop is the storefront placeholder graded to night: without that picture or the note it carries,
   // there is no home page (the build stops)
   const H = await mod('src/theme/home.mjs');
@@ -174,8 +184,9 @@ await group('unit', async () => {
   check('card-parts', {
     h2: head(a, 'h2', 'v3a-h'), h3: head(b, 'h3', 'v3b-h'), title: textOf(a).includes('Pick up at High Grade'), photoFirst: a.indexOf('store-photo') > -1 && a.indexOf('store-photo') < a.indexOf('id="v3a-h"'),
     photo: withClass(a, 'store-photo').length, status: withAttr(a, 'data-store-status').length, facts: withClass(a, 'store-facts').length,
-    steps: [withClass(a, 'store-steps').length, withClass(b, 'store-steps').length], ctas: links(a).filter(([h]) => h === '/contact/' || h === '/shop/'), noLinks: hrefs(b).length,
-  }, { h2: true, h3: true, title: true, photoFirst: true, photo: 1, status: 1, facts: 1, steps: [1, 0], ctas: [['/contact/', 'Visit us'], ['/shop/', 'Order now']], noLinks: 0 });
+    // a card without ctas links only the phone (its facts' tap-to-call link, since 2026-12-09)
+    steps: [withClass(a, 'store-steps').length, withClass(b, 'store-steps').length], ctas: links(a).filter(([h]) => h === '/contact/' || h === '/shop/'), onlyTel: hrefs(b),
+  }, { h2: true, h3: true, title: true, photoFirst: true, photo: 1, status: 1, facts: 1, steps: [1, 0], ctas: [['/contact/', 'Visit us'], ['/shop/', 'Order now']], onlyTel: [TEL] });
 
   const d = S.panelHtml(ctx);
   const d0 = tagsOf(d)[0];
@@ -193,8 +204,9 @@ await group('setup', async () => {
   const sf = site.storefront || {};
   check('storefront-registered', {
     origin: site.origin, tz: site.hours.pickup.timeZone ?? null, pending: site.contact.pending ?? null, photo: !!sf.photo && fs.existsSync(path.join(ROOT, 'assets/photos', sf.photo)),
+    nap: [site.gbp && site.gbp.name, site.contact.address.line, site.contact.phone && site.contact.phone.display, site.contact.phone && 'tel:' + site.contact.phone.tel],
     status: sf.status ?? null, alt: /placeholder/i.test(sf.alt || ''), note: sf.note ?? null, source: !!sf.source,
-  }, { origin: ORIGIN, tz: TZ, pending: TBC, photo: true, status: 'placeholder', alt: true, note: NOTE, source: true });
+  }, { origin: ORIGIN, tz: TZ, pending: null, photo: true, nap: [GBP_NAME, ADDRESS, PHONE, TEL], status: 'placeholder', alt: true, note: NOTE, source: true });
   // the home hero's night version of it: on disk, with its source, and the script that grades it (no AI) kept with it
   check('storefront-night', {
     night: !!sf.night && fs.existsSync(path.join(ROOT, 'assets/photos', sf.night)), source: !!sf.nightSource, tool: fs.existsSync(path.join(ROOT, 'tools/night-storefront.py')),
@@ -208,9 +220,9 @@ await group('setup', async () => {
   check('no-mockup-address', failing((u, h) => !/3200 S\.? Susan|Santa Ana|modesto/i.test(h)), []);
   check('store-css', failing((u, h) => tagsOf(h).some((t) => t.name === 'link' && attrOf(t.tag, 'href') === '/assets/css/store.css')), []);
 
-  // While the address reads site.contact.pending, no page may say the address "is on" a page, in its words or in its
-  // JSON-LD (search engines quote that). The control proves the pattern catches the sentence the FAQ once had, in either
-  // place, and lets today's wording through.
+  // Every address spot shows the address itself (the profile's, since 2026-12-09), so no page may say the address "is on"
+  // a page, in its words or in its JSON-LD (search engines quote that). The control proves the pattern catches the
+  // sentence the FAQ once had, in either place, and lets today's wording through.
   const CLAIM = /\baddress(?:es)?\b[^.!?]{0,40}?\b(?:is|are)\s+(?:[a-z]+\s+){0,2}?on\b[^.!?]{0,40}?\bpage\b/i;
   const ldStrings = (v) => (typeof v === 'string' ? [v] : v && typeof v === 'object' ? Object.values(v).flatMap(ldStrings) : []);
   const claims = (h) => {
@@ -220,11 +232,14 @@ await group('setup', async () => {
   };
   const ldOf = (s) => `<script type="application/ld+json">${J({ '@type': 'FAQPage', mainEntity: [{ '@type': 'Question', acceptedAnswer: { '@type': 'Answer', text: s } }] })}</script>`;
   const OLD_ANSWER = `In store at ${site.name}. The address is on the Visit us page.`;
-  const NEW_ANSWER = `In store at ${site.name}. Address: ${site.contact.pending}.`;
+  const NEW_ANSWER = `In store at ${site.name}. Address: ${ADDRESS}.`;
   check('address-claims: control (the old FAQ answer is caught in the words and in the JSON-LD; today\'s is not)',
     [claims(`<p>${OLD_ANSWER}</p>`), claims(ldOf(OLD_ANSWER)), claims(`<p>${NEW_ANSWER}</p>${ldOf(NEW_ANSWER)}`)], [['text'], ['json-ld'], []]);
-  check('address-claims: while site.contact.pending is set, no page says the address is on a page',
-    site.contact.pending ? PAGES.map((p) => [p.url, claims(fs.readFileSync(p.file, 'utf8'))]).filter(([, c]) => c.length).slice(0, 6) : [], []);
+  check('address-claims: no page says the address is on a page',
+    PAGES.map((p) => [p.url, claims(fs.readFileSync(p.file, 'utf8'))]).filter(([, c]) => c.length).slice(0, 6), []);
+  // the FAQ's pick-up answer gives the address itself, in its words and in its JSON-LD
+  const faq = fs.readFileSync(path.join(DIR, 'faq/index.html'), 'utf8');
+  check('faq-pickup-address', [count(textOf(faq), NEW_ANSWER), faq.includes(J(NEW_ANSWER).slice(1, -1))], [1, true]);
 
   // Every page that lists the demo menu's cards says once which of it is real (SAMPLE_NOTE, menu.mjs): the home page's
   // tabs, /shop/, the five category pages and /deals/. No other page carries the note, and no other page (bar the product
@@ -269,12 +284,15 @@ await group('chrome', async () => {
     const col = withClass(fh, 'footer__col').find((t) => { const x = outer(fh, t); const hd = withClass(x, 'footer__h')[0]; return hd && textOf(outer(x, hd)) === 'Store'; });
     return col ? outer(fh, col) : '';
   };
-  check('footer-store', failing((u, h) => { const c = storeCol(h); return count(textOf(c), TBC) === 2 && textOf(c).includes('8 AM - 10 PM') && hrefs(c).includes('/contact/'); }), []);
-  // a page whose body carries the insider sign-up (/rewards/, /events/) gets the footer without the card: one form a page
-  const OWN_SIGNUP = { '/rewards/': 's-insider-form', '/events/': 'insider-form' };
+  // the profile's name, address and phone (a tap-to-call link) with the pick-up hours (CLIENT, 2026-12-09)
+  check('footer-store', failing((u, h) => { const c = storeCol(h); return count(textOf(c), TBC) === 0 && [GBP_NAME, ADDRESS, PHONE, '8 AM - 10 PM'].every((x) => textOf(c).includes(x)) && hrefs(c).includes(TEL) && hrefs(c).includes('/contact/'); }), []);
+  // the footer card is the Rewards sign-up (CLIENT, 2026-12-09: the bottom form is the rewards sign-up). A page whose body
+  // carries a sign-up of its own gets the footer without the card, one form a page: /rewards/ is the Rewards sign-up
+  // itself (#join), /events/ keeps its Insider band
+  const OWN_SIGNUP = { '/rewards/': 'join', '/events/': 'insider-form' };
   check('footer-news', failing((u, h) => (OWN_SIGNUP[u]
-    ? withAttr(h, 'id', OWN_SIGNUP[u]).length === 1 && withAttr(h, 'id', 'footer-insider-form').length === 0
-    : withAttr(footOf(h), 'id', 'footer-insider-form').length === 1)), []);
+    ? withAttr(h, 'id', OWN_SIGNUP[u]).length === 1 && withAttr(h, 'id', 'footer-join-form').length === 0
+    : withAttr(footOf(h), 'id', 'footer-join-form').length === 1)), []);
   check('unique-ids', failing((u, h) => { const x = ids(h); return new Set(x).size === x.length; }), []);
 
   // no <img> without alt: a screen reader reads such an image out by its file name (the 21+ gate's logo had none)
@@ -392,14 +410,16 @@ await group('home', async () => {
     clickable: revealed.filter((t) => tagsOf(outer(hm, t)).some((x) => x.name === 'a' || x.name === 'button')).map((t) => t.tag.slice(0, 70)),
   }, { heads: true, unrevealed: 0, others: [], clickable: [] });
 
-  const rw = sec('h-rewards');
-  check('home-rewards', { first: hrefs(rw).includes('/rewards/#first-customer'), referral: hrefs(rw).some((x) => /^\/rewards\/(#join)?$/.test(x || '')), forms: tagsOf(rw).filter((t) => t.name === 'form').length }, { first: true, referral: true, forms: 0 });
+  // CLIENT, 2026-12-09: the Rewards pair is off the home page (both offers are deals, on /deals/), no home link goes to a
+  // part of the rewards page, and the page's bottom form, the footer card, is the Rewards sign-up
+  const hf = (() => { const t = withClass(h, 'site-footer', 'footer')[0]; return t ? outer(h, t) : ''; })();
+  check('home-rewards', { pair: sec('h-rewards') !== '', partLinks: hrefs(first(h, 'main')).filter((x) => /^\/rewards\/#/.test(x || '')), signup: withAttr(hf, 'id', 'footer-join-form').length }, { pair: false, partLinks: [], signup: 1 });
 
   const v = sec('h-visit');
   const vim = tagsOf(v).filter((t) => t.name === 'img' && /p-storefront-placeholder-/.test(attrOf(t.tag, 'src') || ''));
   check('home-photo', { img: vim.length, alt: vim.every((t) => /placeholder/i.test(attrOf(t.tag, 'alt') || '')), note: textOf(v).includes(NOTE) }, { img: 1, alt: true, note: true });
-  check('home-visit', { status: withAttr(v, 'data-store-status').length, facts: withClass(v, 'store-facts').length, steps: withClass(v, 'store-steps').length, tbc: count(textOf(v), TBC), ctas: ['/contact/', ia.cta.href].map((x) => hrefs(v).includes(x)) },
-    { status: 1, facts: 1, steps: 1, tbc: 2, ctas: [true, true] });
+  check('home-visit', { status: withAttr(v, 'data-store-status').length, facts: withClass(v, 'store-facts').length, steps: withClass(v, 'store-steps').length, tbc: count(textOf(v), TBC), nap: [textOf(v).includes(ADDRESS), textOf(v).includes(PHONE), hrefs(v).includes(TEL)], ctas: ['/contact/', ia.cta.href].map((x) => hrefs(v).includes(x)) },
+    { status: 1, facts: 1, steps: 1, tbc: 0, nap: [true, true, true], ctas: [true, true] });
 });
 
 // ---------- contact: Visit us ----------

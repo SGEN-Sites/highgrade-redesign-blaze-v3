@@ -7,7 +7,7 @@
 // Products, prices and THC numbers: src/content/menu.json, which says what comes from the mockup and what is a sample.
 // Every link goes through href()/linkAttrs(); every form is demoForm(); no inline script is emitted (D6).
 import { page, crumbsHtml, icon, stepper } from './shell.mjs';
-import { esc, escA, linkAttrs, gimg, absUrl, demoForm } from './util.mjs';
+import { esc, escA, linkAttrs, gimg, photo, absUrl, demoForm } from './util.mjs';
 import {
   SHOP, DEALS, REWARDS, catPath, money, plural, menuOf, pimg, priceHtml, saleTag, typeTag, row, orderBar,
   announcement, banner, catTiles, catPills, toolbar, filterPanel, results, dealHref, dealWords, jar, SAMPLE_NOTE,
@@ -118,7 +118,7 @@ function slides(ctx) {
   const art = { 'flower-25': () => gimg('g-hero-bud', { alt: '', cls: 'm-slide__img', sizes: '(max-width: 760px) 90vw, 900px', eager: true }), 'crescendo-10': () => jar(ctx, '(max-width: 760px) 46vw, 330px'), 'prerolls-25': () => gimg('g-prerolls', { alt: '', cls: 'm-slide__img', sizes: '(max-width: 760px) 300px, 412px' }) };
   return [
     ...s.deals.map((d) => ({ cls: d.id, href: dealHref(ctx, d), big: d.big, what: d.what, cta: 'Shop now', art: art[d.id]() })),
-    { cls: 'first', href: REWARDS + '#first-customer', big: s.firstCustomer.title.replace(/^Get /, ''), what: s.firstCustomer.sub, cta: 'Get the offer', art: gimg('g-gold-dust', { alt: '', cls: 'm-slide__img', sizes: '(max-width: 760px) 100vw, 1360px' }) },
+    { cls: 'first', href: DEALS + '#first-customer', big: s.firstCustomer.title.replace(/^Get /, ''), what: s.firstCustomer.sub, cta: 'Get the offer', art: gimg('g-gold-dust', { alt: '', cls: 'm-slide__img', sizes: '(max-width: 760px) 100vw, 1360px' }) },
   ];
 }
 
@@ -141,7 +141,7 @@ ${catTiles(ctx)}
 <div class="band band--void m-main" data-menu data-menu-home>
 <div class="wrap wrap--wide">
 ${toolbar()}
-<a class="m-perks"${linkAttrs(REWARDS + '#join')}>${icon('gift')}<span class="m-perks__t">${esc(s.referral.title)}</span><span class="m-perks__go">${esc(s.referral.button)}${icon('arrow')}</span></a>
+<a class="m-perks"${linkAttrs(DEALS + '#refer-a-friend')}>${icon('gift')}<span class="m-perks__t">${esc(s.referral.title)}</span><span class="m-perks__go">${esc(s.referral.button)}${icon('arrow')}</span></a>
 ${results(ctx, m.products, { home: true })}
 <div data-sections>
 ${row(ctx, { id: 'recommended', title: 'Recommended', line: 'A first look at every part of the menu.', items: m.featured })}
@@ -324,6 +324,8 @@ function dealsPage(ctx) {
   const crumbs = [['/', 'Home'], [DEALS, 'Deals']];
   const fc = s.firstCustomer;
   const ref = s.referral;
+  if (!ref.offer) throw new Error('deals: site.json referral.offer is missing');
+  const refOffer = ref.offer;
   const ART_SIZES = '(max-width: 760px) 46vw, (max-width: 1199px) 50vw, 260px';
   const pic = (id) => gimg(id, { alt: '', cls: 'm-deal__img', sizes: ART_SIZES, eager: true });
   const art = { 'flower-25': () => pic('g-bud-key'), 'crescendo-10': () => jar(ctx, ART_SIZES, true), 'prerolls-25': () => pic('g-prerolls') };
@@ -331,9 +333,32 @@ function dealsPage(ctx) {
   const dealCard = ({ href, pict, kind, title, go }) => `<li><a class="m-deal"${linkAttrs(href)}><span class="m-deal__art" aria-hidden="true">${pict}</span><span class="m-deal__k">${esc(kind)}</span><span class="m-deal__t">${esc(title)}</span><span class="m-deal__go">${esc(go)}${icon('arrow')}</span></a></li>`;
   const cards = [
     ...s.deals.map((d) => dealCard({ href: dealHref(ctx, d), pict: art[d.id](), kind: 'Menu deal', title: `${d.big} ${d.what}`, go: 'Shop now' })),
-    dealCard({ href: REWARDS + '#first-customer', pict: pic('g-gold-dust'), kind: fc.sub, title: fc.title, go: 'Get the offer' }),
-    dealCard({ href: REWARDS + '#join', pict: pic('g-jars'), kind: 'Refer a friend', title: ref.title.replace(/^Refer a friend, g/, 'G'), go: ref.button }),
+    dealCard({ href: DEALS + '#first-customer', pict: pic('g-gold-dust'), kind: fc.sub, title: fc.title, go: 'Get the offer' }),
+    dealCard({ href: DEALS + '#refer-a-friend', pict: pic('g-jars'), kind: 'Refer a friend', title: refOffer, go: ref.button }),
   ].join('\n');
+  // the two offers with their forms (CLIENT, 2026-12-09: deals, not rewards), in the look the home page's Rewards pair
+  // had: sun and rose glass over the night plants. The cards above link here; so does every "Refer a friend" link.
+  // Both cards are link targets, so they reveal with "fade" (no rise): a rising card would end up under the header.
+  const offersHtml = `<section class="band band--rose s-offers" aria-labelledby="s-offers-h">
+<div class="band__clip" aria-hidden="true">${photo(ctx, 'plants-night.webp', { alt: '', cls: 'band__bg s-offers__ground', sizes: '100vw' })}<span class="band__veil s-offers__veil"></span></div>
+<div class="wrap wrap--wide">
+<header class="s-band-head" data-reveal><p class="kicker">Deals</p><h2 class="display" id="s-offers-h">More <span class="accent">offers</span></h2></header>
+<div class="s-offers__grid">
+<article class="s-offer s-offer--first glass glass--sun glass--lit" id="first-customer" aria-labelledby="s-first-h" data-reveal="fade">
+<span class="s-offer__ico" aria-hidden="true">${icon('user')}</span>
+<p class="kicker">${esc(fc.sub)}</p>
+<h3 class="display s-offer__h" id="s-first-h">${esc(fc.title)}</h3>
+${demoForm({ id: 's-first-form', fields: fc.fields, button: fc.button, cls: 's-form s-offer__form' })}
+</article>
+<article class="s-offer s-offer--ref glass glass--rose glass--lit" id="refer-a-friend" aria-labelledby="s-ref-h" data-reveal="fade" style="--i:1">
+<span class="s-offer__ico" aria-hidden="true">${icon('gift')}</span>
+<p class="kicker">Refer a friend</p>
+<h3 class="display s-offer__h" id="s-ref-h">${esc(refOffer)}</h3>
+${demoForm({ id: 's-ref-form', fields: ref.fields, button: ref.button, cls: 's-form s-offer__form' })}
+</article>
+</div>
+</div>
+</section>`;
   const onSale = m.products.filter((p) => p.percent);
   const mix = s.categories.flatMap((c) => onSale.filter((p) => p.category === c.slug).slice(0, 6));
 
@@ -352,6 +377,8 @@ ${cards}
 </div>
 </section>
 
+${offersHtml}
+
 <div class="band band--void m-main m-main--more">
 <div class="wrap wrap--wide">
 ${row(ctx, { id: 'on-sale', title: 'On sale', line: plural(onSale.length, 'product') + ' with a deal on them.', all: SHOP + '?sale=1', allOf: 'products on sale', items: mix })}
@@ -368,10 +395,10 @@ function rewardsPage(ctx) {
   const s = ctx.site;
   const path = REWARDS;
   const crumbs = [['/', 'Home'], [REWARDS, 'Rewards']];
-  const ref = s.referral;
-  const fc = s.firstCustomer;
-  const ins = s.insider;
-  const lines = ref.titleLines.map((l, i) => `<span class="s-rhero__line${i === 1 ? ' accent--rose' : ''}">${esc(l)}</span>`).join(' ');
+  // CLIENT, 2026-12-09: rewards is a sign-up form; the first-customer and refer-a-friend offers are deals (/deals/)
+  const rs = s.rewardsSignup;
+  if (!rs || rs.titleLines.join(' ') !== rs.title) throw new Error('rewards: site.json rewardsSignup.titleLines must be its title in lines');
+  const lines = rs.titleLines.map((l, i) => `<span class="s-rhero__line${i === 1 ? ' accent--rose' : ''}">${esc(l)}</span>`).join(' ');
 
   const main = `
 <section class="band band--lit band--rose s-rhero" aria-labelledby="s-rewards-h">
@@ -380,53 +407,26 @@ function rewardsPage(ctx) {
 <div class="s-rhero__text">
 ${crumbsHtml(crumbs)}
 <h1 class="s-pill" id="s-rewards-h">Rewards</h1>
-<p class="kicker">Refer a friend</p>
 <h2 class="display display--mega s-rhero__h">${lines}</h2>
+<p class="lede s-rhero__lede">${esc(rs.body)}</p>
 </div>
 <div class="s-rhero__form glass glass--rose glass--lit" data-reveal>
 <p class="kicker">Sign up</p>
-${demoForm({ id: 'join', fields: ref.fields, button: ref.button, cls: 's-form' })}
+${demoForm({ id: 'join', fields: rs.fields, button: rs.button, cls: 's-form' })}
 </div>
 </div>
 <div class="s-rhero__cut protrude" aria-hidden="true"><div data-depth="0.06">${gimg('g-leaf-cut', { alt: '', cls: 's-rhero__leaf screen', sizes: '(max-width: 760px) 84px, (min-width: 1024px) 300px, 34vw' })}</div></div>
 </section>
 
-<section class="band band--void s-first s-after-cut" id="first-customer" aria-labelledby="s-first-h">
-<div class="band__clip" aria-hidden="true"><span class="s-first__pool"></span></div>
-<div class="wrap wrap--wide s-first__in">
-<div class="s-first__text" data-reveal>
-<p class="kicker">${esc(fc.sub)}</p>
-<h2 class="display s-first__h" id="s-first-h">${esc(fc.title)}</h2>
-</div>
-<div class="s-first__form glass glass--sun glass--lit" data-reveal style="--i:1">
-${demoForm({ id: 's-first-form', fields: fc.fields, button: fc.button, cls: 's-form' })}
-</div>
-</div>
-</section>
-
-<section class="band band--void s-insider" aria-labelledby="s-insider-h">
-<div class="band__clip" aria-hidden="true"><span class="s-insider__pool"></span><span class="grain"></span></div>
-<div class="wrap wrap--wide s-insider__in">
-<div class="s-insider__text" data-reveal>
-<p class="kicker">Insider</p>
-<h2 class="display s-insider__h" id="s-insider-h">${esc(ins.title)}</h2>
-<p class="lede">${esc(ins.body)}</p>
-</div>
-<div class="s-insider__form glass glass--lit" data-reveal style="--i:1">
-${demoForm({ id: 's-insider-form', fields: ins.fields, button: ins.button, cls: 's-form' })}
-</div>
-</div>
-</section>
-
-<section class="band band--void s-more" aria-labelledby="s-rmore-h">
+<section class="band band--void s-more s-after-cut" aria-labelledby="s-rmore-h">
 <div class="wrap wrap--wide">
 <header class="s-band-head" data-reveal><p class="kicker">Keep exploring</p><h2 class="display" id="s-rmore-h">Deals &amp; the <span class="accent">menu</span></h2></header>
 <p class="btn-row"><a class="btn btn--sun"${linkAttrs(DEALS)}>Deals ${arrow()}</a><a class="btn btn--glass"${linkAttrs(SHOP)}>Shop</a><a class="btn btn--ghost"${linkAttrs(CONTACT)}>Visit us</a></p>
 </div>
 </section>`;
 
-  const description = `${s.name} rewards: ${ref.title.charAt(0).toLowerCase() + ref.title.slice(1)}; ${fc.title.charAt(0).toLowerCase() + fc.title.slice(1)} as a first customer; and ${ins.title.charAt(0).toLowerCase() + ins.title.slice(1).replace(/!$/, '')}.`;
-  // the page carries the insider sign-up itself (#s-insider-form), so the footer leaves its copy out
+  const description = `${s.name} rewards: join with your name, email and ZIP code for rewards, special offers and limited editions.`;
+  // the page is the Rewards sign-up itself (#join), the same form as the footer's card, so the footer leaves its copy out
   return out(ctx, { path, name: 'Rewards', description, main, crumbs, bodyClass: 's-page--rewards', newsletter: false });
 }
 
